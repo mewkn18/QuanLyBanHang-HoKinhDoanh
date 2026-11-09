@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Trang-1" id="MAVWpKzAWeVEO6ZkcNgJ">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="_0HXmOOrq9kdCaEpG6oh-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="400" width="596" x="124" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Bán hàng" vertex="1">
+          <mxGeometry height="40" width="110" x="220" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ô nhập tìm kiếm&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="336" x="124" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Tìm&lt;div&gt;Button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="120" x="490" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mã SP" vertex="1">
+          <mxGeometry height="40" width="61" x="124" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tên SP" vertex="1">
+          <mxGeometry height="40" width="61" x="185" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Giá bán" vertex="1">
+          <mxGeometry height="40" width="61" x="246" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tồn kho" vertex="1">
+          <mxGeometry height="40" width="61" x="307" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SP001" vertex="1">
+          <mxGeometry height="40" width="61" x="124" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mỳ" vertex="1">
+          <mxGeometry height="40" width="61" x="185" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="10.000" vertex="1">
+          <mxGeometry height="40" width="61" x="246" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="15" vertex="1">
+          <mxGeometry height="40" width="61" x="307" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;Sản phẩm&lt;/font&gt;&lt;/div&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;DataGridView&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="80" x="180" y="131" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-19" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tên SP" vertex="1">
+          <mxGeometry height="40" width="61" x="460" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="SL" vertex="1">
+          <mxGeometry height="40" width="61" x="521" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Đơn giá" vertex="1">
+          <mxGeometry height="40" width="61" x="582" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tổng tiền" vertex="1">
+          <mxGeometry height="40" width="61" x="643" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Mỳ" vertex="1">
+          <mxGeometry height="40" width="61" x="460" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="2" vertex="1">
+          <mxGeometry height="40" width="61" x="521" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-25" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="10.000" vertex="1">
+          <mxGeometry height="40" width="61" x="582" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-26" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="20.000" vertex="1">
+          <mxGeometry height="40" width="61" x="643" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-27" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;div&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;Giỏ hàng&lt;/font&gt;&lt;/div&gt;&lt;font style=&quot;font-size: 14px;&quot;&gt;DataGridView&lt;/font&gt;" vertex="1">
+          <mxGeometry height="30" width="80" x="516" y="131" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-30" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="413" y="400" as="sourcePoint" />
+            <mxPoint x="413" y="120" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-32" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="TỔNG TIỀN:&amp;nbsp;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="142" x="414" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-33" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="??.??? VNĐ&amp;nbsp;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="142" x="556" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="f5Mq_y9y1WGHJZHakCyF-34" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Xóa giỏ hàng&lt;div&gt;Button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="435" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="_0HXmOOrq9kdCaEpG6oh-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Thanh toán&lt;div&gt;Button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="100" x="582" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="_0HXmOOrq9kdCaEpG6oh-4" edge="1" parent="1" source="_0HXmOOrq9kdCaEpG6oh-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;exitX=0.003;exitY=0.085;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.995;entryY=0.083;entryDx=0;entryDy=0;entryPerimeter=0;" target="_0HXmOOrq9kdCaEpG6oh-3" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="170" y="560" as="sourcePoint" />
+            <mxPoint x="220" y="510" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

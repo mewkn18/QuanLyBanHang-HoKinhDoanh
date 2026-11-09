@@ -1,0 +1,103 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Trang-1" id="VUSCi2JUD2QUsrVsXOU_">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="610" width="440" x="194" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Hóa đơn" vertex="1">
+          <mxGeometry height="40" width="106" x="194" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;entryX=0.996;entryY=0.423;entryDx=0;entryDy=0;entryPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="200" y="180.8" as="sourcePoint" />
+            <mxPoint x="638.24" y="180.00000000000006" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tóm tắt đơn hàng&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="120" x="200" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-6" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tổng số lượng sản phẩm:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-7" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="?&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="340" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-8" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tổng tiền:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="??.???&lt;div&gt;&lt;div&gt;Label&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="340" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-10" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="VNĐ&lt;br&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="400" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-11" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Phương thức thanh toán:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chuyển khoản&lt;div&gt;RadioButton&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="80" x="360" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tiền mặt&lt;div&gt;RadioButton&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="80" x="460" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Ghi nợ&lt;div&gt;RadioButton&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="80" x="550" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;br&gt;&lt;div&gt;Khách hàng:&lt;/div&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="140" x="200" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Chọn khách hàng&lt;div&gt;ComboBox&lt;/div&gt;&lt;div&gt;kích hoạt khi chọn Ghi nợ&lt;/div&gt;" vertex="1">
+          <mxGeometry height="50" width="140" x="360" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-17" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Tiền khách đưa:&lt;/div&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-18" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="[Nếu chọn ghi nợ]" vertex="1">
+          <mxGeometry height="30" width="106" x="214" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-19" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="[Nếu chọn tiền mặt]" vertex="1">
+          <mxGeometry height="30" width="140" x="200" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-20" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;Tiền thừa:&lt;/div&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-21" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;??.???&lt;/div&gt;&lt;div&gt;TextBox&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="340" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-22" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="??.???&lt;div&gt;Label&lt;/div&gt;&lt;div&gt;Tự tính tiền thừa&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="340" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-23" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="VNĐ&lt;br&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="480" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-24" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="VNĐ&lt;br&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="60" x="480" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-25" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;entryX=0.996;entryY=0.423;entryDx=0;entryDy=0;entryPerimeter=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="200" y="460.79999999999995" as="sourcePoint" />
+            <mxPoint x="638.24" y="460" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-28" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="&lt;div&gt;In hóa đơn:&lt;/div&gt;&lt;div&gt;Label&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="140" x="200" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;align=center;" value="Thoát&lt;div&gt;Button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="100" x="260" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-30" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Xác nhận và in hóa đơn&lt;div&gt;Button&lt;/div&gt;" vertex="1">
+          <mxGeometry height="40" width="130" x="450" y="550" as="geometry" />
+        </mxCell>
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-31" edge="1" parent="1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;entryX=0.996;entryY=0.065;entryDx=0;entryDy=0;entryPerimeter=0;exitX=0;exitY=1;exitDx=0;exitDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="194.88" y="30.35" as="sourcePoint" />
+            <mxPoint x="633.1199999999998" y="30.000000000000092" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
