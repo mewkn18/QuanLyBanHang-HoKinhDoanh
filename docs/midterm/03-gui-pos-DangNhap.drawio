@@ -13,7 +13,7 @@
         <mxCell id="LcA47keoYZ6nK49gY9zY-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Port:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="120" x="150" y="132" as="geometry" />
         </mxCell>
-        <mxCell id="LcA47keoYZ6nK49gY9zY-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="8080&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
+        <mxCell id="LcA47keoYZ6nK49gY9zY-4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="5000&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="242" x="308" y="132" as="geometry" />
         </mxCell>
         <mxCell id="LcA47keoYZ6nK49gY9zY-5" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="192.168.1.100&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
@@ -25,8 +25,8 @@
             <mxPoint x="512" y="165" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="LcA47keoYZ6nK49gY9zY-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="ĐĂNG NHẬP" vertex="1">
-          <mxGeometry height="44" width="99" x="150" as="geometry" />
+        <mxCell id="LcA47keoYZ6nK49gY9zY-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="P1 - Đăng nhập (F1)" vertex="1">
+          <mxGeometry height="44" width="240" x="150" as="geometry" />
         </mxCell>
         <mxCell id="LcA47keoYZ6nK49gY9zY-13" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Tên đăng nhập:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="120" x="150" y="220" as="geometry" />
@@ -34,10 +34,10 @@
         <mxCell id="LcA47keoYZ6nK49gY9zY-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="mật khẩu:&lt;div&gt;Label&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="120" x="150" y="264" as="geometry" />
         </mxCell>
-        <mxCell id="LcA47keoYZ6nK49gY9zY-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="8080&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
+        <mxCell id="LcA47keoYZ6nK49gY9zY-15" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="••••••••&lt;div&gt;Textbox (PasswordChar)&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="242" x="308" y="264" as="geometry" />
         </mxCell>
-        <mxCell id="LcA47keoYZ6nK49gY9zY-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="192.168.1.100&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
+        <mxCell id="LcA47keoYZ6nK49gY9zY-16" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="nva&lt;div&gt;Textbox&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="242" x="308" y="220" as="geometry" />
         </mxCell>
         <mxCell id="LcA47keoYZ6nK49gY9zY-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;" value="Đăng nhập&lt;div&gt;Button&lt;/div&gt;" vertex="1">
@@ -49,10 +49,10 @@
             <mxPoint x="358" y="550" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="LcA47keoYZ6nK49gY9zY-21" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Trạng thái: đã kết nối đến máy chủ:&amp;nbsp;(192.168.1.100:8080)&lt;div&gt;StatusStrip&lt;/div&gt;" vertex="1">
+        <mxCell id="LcA47keoYZ6nK49gY9zY-21" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Trạng thái: đã kết nối đến máy chủ:&amp;nbsp;(192.168.1.100:5000)&lt;div&gt;StatusStrip&lt;/div&gt;" vertex="1">
           <mxGeometry height="44" width="440" x="150" y="397" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="note-p1" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="LOGIN → LOGIN_OK&lt;br&gt;(role = Thu ngân)" vertex="1"><mxGeometry height="70" width="230" x="620" y="20" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

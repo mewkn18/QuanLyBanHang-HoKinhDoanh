@@ -7,8 +7,8 @@
         <mxCell id="LUXndlw0tE2oeLHXrEI6-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
           <mxGeometry height="610" width="440" x="194" as="geometry" />
         </mxCell>
-        <mxCell id="LUXndlw0tE2oeLHXrEI6-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Hóa đơn" vertex="1">
-          <mxGeometry height="40" width="106" x="194" as="geometry" />
+        <mxCell id="LUXndlw0tE2oeLHXrEI6-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="P3 - Thanh toán và hóa đơn (F5, F6)" vertex="1">
+          <mxGeometry height="40" width="330" x="194" as="geometry" />
         </mxCell>
         <mxCell id="LUXndlw0tE2oeLHXrEI6-4" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;entryX=0.996;entryY=0.423;entryDx=0;entryDy=0;entryPerimeter=0;" value="">
           <mxGeometry height="50" relative="1" width="50" as="geometry">
@@ -97,7 +97,7 @@
             <mxPoint x="633.1199999999998" y="30.000000000000092" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-      </root>
+      <mxCell id="note-p3" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff2cc;strokeColor=#d6b656;dashed=1;" value="CREATE_ORDER → ORDER_OK" vertex="1"><mxGeometry height="70" width="230" x="660" y="20" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>
