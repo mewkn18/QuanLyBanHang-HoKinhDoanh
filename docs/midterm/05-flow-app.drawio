@@ -1,130 +1,211 @@
 <mxfile host="app.diagrams.net">
-  <diagram name="Trang-1" id="3BsXRQfX3OxpFtZodBb3">
-    <mxGraphModel dx="5934" dy="3289" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+  <diagram name="Trang-1" id="CBdkhmY3gzdRUQgYdZ-L">
+    <mxGraphModel dx="1070" dy="530" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=30;horizontal=0;horizontalStack=1;fillColor=#f5f5f5;fontColor=#333333;strokeColor=#666666;fontStyle=1;fontSize=14;" value="SƠ ĐỒ FLOW ỨNG DỤNG BÁN HÀNG CHO HỘ KINH DOANH (05-flow-app)" vertex="1">
-          <mxGeometry height="1520" width="1020" x="40" y="40" as="geometry" />
+        <mxCell id="lane_pos" parent="1" style="swimlane;startSize=35;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#003366;collapsible=0;" value="Client POS (Thu ngân)" vertex="1">
+          <mxGeometry height="1560" width="320" x="40" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="lane_pos" parent="pool" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" value="Client POS (Thu ngân)" vertex="1">
-          <mxGeometry height="1520" width="330" x="30" as="geometry" />
+        <mxCell id="lane_server" parent="1" style="swimlane;startSize=35;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=13;fontColor=#b45f06;collapsible=0;" value="Server (TCP Port 5000)" vertex="1">
+          <mxGeometry height="1560" width="330" x="390" y="40" as="geometry" />
         </mxCell>
-        <mxCell id="pos_start" parent="lane_pos" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1ff;" value="Khởi động ứng dụng POS" vertex="1">
-          <mxGeometry height="40" width="150" x="90" y="50" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_conn" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Kết nối TCP Port 5000" vertex="1">
-          <mxGeometry height="40" width="150" x="90" y="120" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_check_conn" parent="lane_pos" style="rhombus;whiteSpace=wrap;html=1;" value="Kết nối thành công?" vertex="1">
-          <mxGeometry height="60" width="140" x="95" y="190" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_err_conn" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Báo lỗi &amp; Thử lại" vertex="1">
-          <mxGeometry height="45" width="70" x="10" y="197.5" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_login_ui" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Hiển thị màn hình P1 Nhập User/Password" vertex="1">
-          <mxGeometry height="40" width="150" x="90" y="280" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_login_err" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Hiện thông báo lỗi (P1)" vertex="1">
-          <mxGeometry height="40" width="150" x="90" y="410" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_p2" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;" value="Vào màn hình P2 (Bán hàng) Lấy danh mục sản phẩm" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="500" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_order" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Chọn món, lập giỏ hàng Mở P3 bấm Thanh toán" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="600" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_stock_err" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Rollback: Báo lỗi hết hàng" vertex="1">
-          <mxGeometry height="40" width="160" x="85" y="770" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_print" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Nhận ORDER_OK In hóa đơn, xóa giỏ hàng" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="860" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_update_stock" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Nhận STOCK_UPDATED Cập nhật tồn trên lưới P2" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="960" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_pong" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Phản hồi PONG" vertex="1">
-          <mxGeometry height="35" width="140" x="95" y="1150" as="geometry" />
-        </mxCell>
-        <mxCell id="pos_recon" parent="lane_pos" style="rounded=1;whiteSpace=wrap;html=1;" value="Mất kết nối: Bật cờ ngắt Tự động thử kết nối lại" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="1320" as="geometry" />
-        </mxCell>
-        <mxCell id="e1" edge="1" parent="lane_pos" source="pos_start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_conn" />
-        <mxCell id="e2" edge="1" parent="lane_pos" source="pos_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_check_conn" />
-        <mxCell id="e3" edge="1" parent="lane_pos" source="pos_check_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_err_conn" value="Thất bại" />
-        <mxCell id="e4" edge="1" parent="lane_pos" source="pos_err_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pos_conn">
+        <mxCell id="e10" edge="1" parent="lane_server" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#2D7600;fontStyle=1;" target="pos_p2" value="Có (LOGIN_OK)">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="25" y="140" />
+              <mxPoint x="165" y="490" />
+              <mxPoint x="-190" y="490" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" edge="1" parent="lane_pos" source="pos_check_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_login_ui" value="Thành công" />
-        <mxCell id="e9" edge="1" parent="lane_pos" source="pos_login_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_login_ui" />
-        <mxCell id="e11" edge="1" parent="lane_pos" source="pos_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_order" />
-        <mxCell id="e23" edge="1" parent="lane_pos" source="pos_recon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_conn">
+        <mxCell id="lane_ql" parent="1" style="swimlane;startSize=35;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;fontColor=#003366;collapsible=0;" value="Client Quản lý (Chủ hộ)" vertex="1">
+          <mxGeometry height="1560" width="320" x="750" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_start" parent="1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;fontStyle=1;" value="Khởi động ứng dụng POS" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_conn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Kết nối TCP Port 5000" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_check_conn" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Kết nối thành công?" vertex="1">
+          <mxGeometry height="60" width="150" x="125" y="240" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_err_conn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Báo lỗi &amp; Thử lại" vertex="1">
+          <mxGeometry height="40" width="100" x="50" y="325" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_login_ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Hiển thị màn hình P1 Nhập User &amp; Password" vertex="1">
+          <mxGeometry height="45" width="160" x="120" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_auth" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Nhận LOGIN Xác thực qua CSDL SQL Server" vertex="1">
+          <mxGeometry height="45" width="180" x="465" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_check_auth" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Thông tin hợp lệ?" vertex="1">
+          <mxGeometry height="60" width="150" x="480" y="465" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_login_err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Báo lỗi đăng nhập (P1)" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="475" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_p2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;" value="Vào màn hình P2 (Bán hàng) Yêu cầu danh sách sản phẩm" vertex="1">
+          <mxGeometry height="45" width="170" x="115" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="ql_login" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;" value="Đăng nhập thành công Q1 Vào Q2 (Sản phẩm) / Q4 (Báo cáo)" vertex="1">
+          <mxGeometry height="45" width="200" x="810" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_get_prod" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Truy vấn danh mục sản phẩm từ CSDL SQL Server" vertex="1">
+          <mxGeometry height="45" width="180" x="465" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_order" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Chọn sản phẩm, thêm vào giỏ hàng Mở P3 bấm Thanh toán" vertex="1">
+          <mxGeometry height="50" width="200" x="100" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_trans" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Mở SQL Transaction: Kiểm tra tồn kho &amp; Tạo đơn hàng" vertex="1">
+          <mxGeometry height="50" width="180" x="465" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_trans_check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Đủ hàng tồn kho?" vertex="1">
+          <mxGeometry height="60" width="150" x="480" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_stock_err" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Rollback: Báo lỗi hết hàng" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_bcast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;" value="Commit Transaction Trừ số lượng kho &amp; Broadcast" vertex="1">
+          <mxGeometry height="50" width="180" x="465" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_print" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="In hóa đơn &amp; Xóa giỏ hàng" vertex="1">
+          <mxGeometry height="40" width="160" x="120" y="835" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_update_stock" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Cập nhật số lượng tồn trên P2" vertex="1">
+          <mxGeometry height="45" width="180" x="110" y="940" as="geometry" />
+        </mxCell>
+        <mxCell id="ql_update_all" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;" value="Hiện thông báo đơn mới (Q4) &amp; Cập nhật tồn kho tự động (Q3)" vertex="1">
+          <mxGeometry height="55" width="200" x="810" y="935" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_ping" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Định kỳ gửi PING (30s) Kiểm tra trạng thái kết nối" vertex="1">
+          <mxGeometry height="45" width="170" x="470" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_pong" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Phản hồi PONG" vertex="1">
+          <mxGeometry height="35" width="150" x="125" y="1130" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_timeout_check" parent="1" style="rhombus;whiteSpace=wrap;html=1;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Client có phản hồi?" vertex="1">
+          <mxGeometry height="60" width="160" x="475" y="1190" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_keep" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Duy trì kết nối bình thường" vertex="1">
+          <mxGeometry height="35" width="170" x="470" y="1280" as="geometry" />
+        </mxCell>
+        <mxCell id="srv_close_sess" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Hết Timeout: Đóng socket Xóa khỏi Session Manager" vertex="1">
+          <mxGeometry height="45" width="180" x="465" y="1345" as="geometry" />
+        </mxCell>
+        <mxCell id="pos_recon" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Mất kết nối: Bật cảnh báo Tự động thực hiện kết nối lại" vertex="1">
+          <mxGeometry height="45" width="180" x="110" y="1345" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_box" parent="1" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;spacingLeft=10;overflow=hidden;" value="CHÚ THÍCH SƠ ĐỒ • Client POS / QL: Xanh dương • Server Console: Màu cam • CSDL SQL Server: Màu xám • Mũi tên: Message &amp; Luồng xử lý • Hình thoi: Điều kiện rẽ nhánh" vertex="1">
+          <mxGeometry height="130" width="250" x="785" y="1260" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="pos_start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_conn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="pos_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_check_conn">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="pos_check_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;strokeColor=#b85450;" target="pos_err_conn" value="Không">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="pos_err_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="pos_conn">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="15" y="1340" />
-              <mxPoint x="15" y="140" />
+              <mxPoint x="70" y="190" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="lane_server" parent="pool" style="swimlane;startSize=30;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=12;" value="Server (TCP Port 5000)" vertex="1">
-          <mxGeometry height="1520" width="330" x="360" as="geometry" />
+        <mxCell id="e5" edge="1" parent="1" source="pos_check_conn" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;strokeColor=#2D7600;" target="pos_login_ui" value="Có">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_auth" parent="lane_server" style="rounded=1;whiteSpace=wrap;html=1;" value="Nhận LOGIN Xác thực CSDL &amp; Tạo Token" vertex="1">
-          <mxGeometry height="50" width="150" x="90" y="320" as="geometry" />
+        <mxCell id="e6" edge="1" parent="1" source="pos_login_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#0050ef;fontStyle=1;" target="srv_auth" value="LOGIN">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_check_auth" parent="lane_server" style="rhombus;whiteSpace=wrap;html=1;" value="Thông tin hợp lệ?" vertex="1">
-          <mxGeometry height="60" width="140" x="95" y="400" as="geometry" />
+        <mxCell id="e7" edge="1" parent="1" source="srv_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="srv_check_auth">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_trans" parent="lane_server" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=0;" value="Mở SQL Transaction: 1. Kiểm tra tồn kho 2. Lưu đơn hàng 3. Trừ số lượng tồn" vertex="1">
-          <mxGeometry height="70" width="170" x="80" y="660" as="geometry" />
+        <mxCell id="e8" edge="1" parent="1" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#b85450;fontStyle=1;" target="pos_login_err" value="Không (ERROR)">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_trans_check" parent="lane_server" style="rhombus;whiteSpace=wrap;html=1;" value="Đủ hàng tồn kho?" vertex="1">
-          <mxGeometry height="60" width="140" x="95" y="760" as="geometry" />
+        <mxCell id="e9" edge="1" parent="1" source="pos_login_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_login_ui">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_bcast" parent="lane_server" style="rounded=1;whiteSpace=wrap;html=1;" value="Commit Transaction Gửi broadcast sự kiện" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="860" as="geometry" />
+        <mxCell id="e10b" edge="1" parent="1" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#2D7600;fontStyle=1;" target="ql_login" value="LOGIN_OK (Chủ hộ)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="495" />
+              <mxPoint x="720" y="582" />
+            </Array>
+          </mxGeometry>
         </mxCell>
-        <mxCell id="srv_ping" parent="lane_server" style="rounded=1;whiteSpace=wrap;html=1;" value="Định kỳ gửi PING (30s) Kiểm tra kết nối sống" vertex="1">
-          <mxGeometry height="45" width="160" x="85" y="1080" as="geometry" />
+        <mxCell id="e11" edge="1" parent="1" source="pos_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#0050ef;fontStyle=1;" target="srv_get_prod" value="GET_PRODUCTS">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="srv_timeout_check" parent="lane_server" style="rhombus;whiteSpace=wrap;html=1;" value="Client có phản hồi?" vertex="1">
-          <mxGeometry height="60" width="150" x="90" y="1220" as="geometry" />
+        <mxCell id="e11b" edge="1" parent="1" source="srv_get_prod" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=1;dashed=1;strokeColor=#0050ef;fontStyle=1;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" target="pos_p2" value="PRODUCT_LIST">
+          <mxGeometry relative="1" x="-0.0556" y="6" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
         </mxCell>
-        <mxCell id="srv_close_sess" parent="lane_server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" value="Hết Timeout: Đóng kết nối Xóa khỏi Session Manager" vertex="1">
-          <mxGeometry height="45" width="170" x="80" y="1320" as="geometry" />
+        <mxCell id="e12" edge="1" parent="1" source="pos_p2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_order">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" edge="1" parent="lane_server" source="srv_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="srv_check_auth" />
-        <mxCell id="e13" edge="1" parent="lane_server" source="srv_trans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="srv_trans_check" />
-        <mxCell id="e15" edge="1" parent="lane_server" source="srv_trans_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="srv_bcast" value="Đủ hàng" />
-        <mxCell id="e21" edge="1" parent="lane_server" source="srv_timeout_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#b85450;" target="srv_close_sess" value="Không phản hồi" />
-        <mxCell id="lane_ql" parent="pool" style="swimlane;startSize=30;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" value="Client Quản lý (Chủ hộ)" vertex="1">
-          <mxGeometry height="1520" width="330" x="690" as="geometry" />
+        <mxCell id="e13" edge="1" parent="1" source="pos_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#0050ef;fontStyle=1;" target="srv_trans" value="CREATE_ORDER">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ql_login" parent="lane_ql" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b1da;" value="Đăng nhập thành công Q1 Vào Q2 (Sản phẩm) / Q4 (Báo cáo)" vertex="1">
-          <mxGeometry height="45" width="180" x="75" y="500" as="geometry" />
+        <mxCell id="e14" edge="1" parent="1" source="srv_trans" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="srv_trans_check">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ql_update_all" parent="lane_ql" style="rounded=1;whiteSpace=wrap;html=1;fontStyle=1;" value="Nhận STOCK_UPDATED &amp; NEW_ORDER_NOTIFY Cập nhật kho Q3 &amp; widget Q4" vertex="1">
-          <mxGeometry height="60" width="180" x="75" y="952.5" as="geometry" />
+        <mxCell id="e15" edge="1" parent="1" source="srv_trans_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#b85450;fontStyle=1;" target="pos_stock_err" value="Không (ERROR)">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="legend_box" parent="lane_ql" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;align=left;" value="CHÚ THÍCH SƠ ĐỒ • Client: Màu xanh dương (#dae8fc) • Server: Màu cam (#ffe6cc) • Mũi tên: Luồng dữ liệu / Message" vertex="1">
-          <mxGeometry height="80" width="220" x="85" y="1300" as="geometry" />
+        <mxCell id="e16" edge="1" parent="1" source="srv_trans_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;strokeColor=#2D7600;" target="srv_bcast" value="Có">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" edge="1" parent="pool" source="pos_login_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#0050ef;fontStyle=1;" target="srv_auth" value="LOGIN" />
-        <mxCell id="e8" edge="1" parent="pool" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#b85450;fontStyle=1;" target="pos_login_err" value="Sai (ERROR)" />
-        <mxCell id="e10" edge="1" parent="pool" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2D7600;fontStyle=1;" target="pos_p2" value="Đúng (LOGIN_OK)" />
-        <mxCell id="e10b" edge="1" parent="pool" source="srv_check_auth" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#2D7600;fontStyle=1;" target="ql_login" value="LOGIN_OK (Chủ hộ)" />
-        <mxCell id="e12" edge="1" parent="pool" source="pos_order" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#0050ef;fontStyle=1;" target="srv_trans" value="CREATE_ORDER" />
-        <mxCell id="e14" edge="1" parent="pool" source="srv_trans_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#b85450;fontStyle=1;" target="pos_stock_err" value="Thiếu hàng (ERROR)" />
-        <mxCell id="e16" edge="1" parent="pool" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#2D7600;fontStyle=1;" target="pos_print" value="ORDER_OK" />
-        <mxCell id="e17" edge="1" parent="pool" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d79b00;fontStyle=1;" target="pos_update_stock" value="STOCK_UPDATED (Đẩy)" />
-        <mxCell id="e18" edge="1" parent="pool" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d79b00;fontStyle=1;" target="ql_update_all" value="STOCK_UPDATED &amp; NEW_ORDER_NOTIFY (Đẩy)" />
-        <mxCell id="e19" edge="1" parent="pool" source="srv_ping" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;" target="pos_pong" value="PING" />
-        <mxCell id="e20" edge="1" parent="pool" source="pos_pong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;" target="srv_timeout_check" value="PONG" />
-        <mxCell id="e22" edge="1" parent="pool" source="srv_close_sess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#b85450;" target="pos_recon" value="Đóng Socket" />
+        <mxCell id="e17" edge="1" parent="1" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#2D7600;fontStyle=1;" target="pos_print" value="ORDER_OK">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" edge="1" parent="1" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d79b00;fontStyle=1;" target="pos_update_stock" value="STOCK_UPDATED (Đẩy)">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="430" y="870" />
+              <mxPoint x="430" y="962" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e19" edge="1" parent="1" source="srv_bcast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeWidth=2;strokeColor=#d79b00;fontStyle=1;" target="ql_update_all" value="STOCK_UPDATED &amp; NEW_ORDER_NOTIFY (Đẩy)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" edge="1" parent="1" source="srv_ping" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontStyle=1;" target="pos_pong" value="PING">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" edge="1" parent="1" source="pos_pong" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;fontStyle=1;" target="srv_timeout_check" value="PONG">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" edge="1" parent="1" source="srv_timeout_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;strokeColor=#2D7600;" target="srv_keep" value="Có">
+          <mxGeometry relative="1" x="-0.3333" y="-25" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="srv_timeout_check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;fontStyle=1;strokeColor=#b85450;" target="srv_close_sess" value="Không">
+          <mxGeometry relative="1" x="-0.6894" y="10" as="geometry">
+            <mxPoint as="offset" />
+            <Array as="points">
+              <mxPoint x="570" y="1260" />
+              <mxPoint x="570" y="1260" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e24" edge="1" parent="1" source="srv_close_sess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#b85450;fontStyle=1;" target="pos_recon" value="Đóng Socket">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" edge="1" parent="1" source="pos_recon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;" target="pos_conn">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="50" y="1368" />
+              <mxPoint x="50" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
