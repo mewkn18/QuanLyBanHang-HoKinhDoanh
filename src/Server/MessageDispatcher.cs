@@ -42,6 +42,11 @@ public sealed class MessageDispatcher
             if (response != null) response.RequestId = request.RequestId;   // client ghép phản hồi theo requestId
             return response;
         }
+        catch (Server.Services.AppException ex)
+        {
+            // Lỗi nghiệp vụ (sai mật khẩu, hết hàng...): trả nguyên mã lỗi cho client hiển thị.
+            return Message.Error(ex.Code, ex.Message, request.RequestId);
+        }
         catch (Exception ex)
         {
             Console.WriteLine($"[dispatcher] lỗi khi xử lý {request.Type}: {ex}");

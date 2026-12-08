@@ -22,19 +22,22 @@ public sealed class ClientSession
     public NetworkStream Stream { get; }
 
     public string? Token { get; private set; }
+    /// <summary>MaNV trong CSDL của người đang đăng nhập (dùng khi lưu hóa đơn, nhập kho).</summary>
+    public int UserId { get; private set; }
     public string? Username { get; private set; }
     public string? FullName { get; private set; }
     public string? Role { get; private set; }
     public bool IsLoggedIn => Token != null;
 
-    public void SetLoggedIn(string token, string username, string fullName, string role)
+    public void SetLoggedIn(string token, string username, string fullName, string role, int userId = 0)
     {
+        UserId = userId;
         Token = token; Username = username; FullName = fullName; Role = role;
     }
 
     public void SetLoggedOut()
     {
-        Token = null; Username = null; FullName = null; Role = null;
+        UserId = 0; Token = null; Username = null; FullName = null; Role = null;
     }
 
     /// <summary>Gửi một gói tin. Có khóa vì nhiều luồng (trả lời + đẩy thông báo) có thể cùng ghi vào một socket.</summary>

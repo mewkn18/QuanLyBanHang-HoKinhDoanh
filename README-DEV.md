@@ -22,7 +22,7 @@ Yêu cầu: Visual Studio 2022 (workload ".NET desktop development") hoặc .NET
 1. Mở `QuanLyBanHang.sln` bằng Visual Studio.
 2. Chuột phải solution → Configure Startup Projects → Multiple startup projects → đặt `Server`, `ClientPOS`, `ClientManager` đều là **Start**.
 3. Nhấn F5. Server in "đang lắng nghe tại port 5000". Ở mỗi client bấm **Đăng nhập** (địa chỉ 127.0.0.1, port 5000).
-4. Tài khoản thử (tạm, cứng trong code): `nva / 123456` (Thu ngân), `chuho / 123456` (Chủ hộ).
+4. Chạy `Database/database.sql` trong SSMS trước (tạo CSDL `QuanLyBanHang` + dữ liệu mẫu). Tài khoản thử: `quanly / Quanly@123` (Chủ hộ), `thungan1 / Thungan@123` (Thu ngân). Đổi máy chủ SQL: đặt biến môi trường `LTM_DB` thành chuỗi kết nối.
 5. Bấm **Gửi PING** sẽ nhận PONG. Mở hai client cùng lúc để thấy server nhận nhiều kết nối.
 
 Hoặc chạy server bằng dòng lệnh: `dotnet run --project src/Server` (đổi port: thêm số port ở cuối).
