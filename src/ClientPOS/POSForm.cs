@@ -1,8 +1,8 @@
 ﻿using System.Drawing.Printing;
 using System.Globalization;
-using System.Net.Sockets;
 using System.Text.Json;
 using Common;
+using Common.Networking;
 using ProtocolMessage = Common.Message;
 
 namespace ClientPOS;
@@ -10,46 +10,51 @@ namespace ClientPOS;
 public partial class POSForm : Form
 {
     //Các kiểu này gom dữ liệu sản phẩm, dòng hàng và ảnh chụp giao dịch để dùng khi tính tiền/in hóa đơn.
-    private sealed record Product(string Code, string Name, decimal Price, int Stock);
+    private sealed record Product(int ProductId, string Code, string Name, decimal Price, int Stock);
     private sealed record ReceiptLine(Product Product, int Quantity);
     private sealed record ReceiptSnapshot(string ReceiptNumber, string Employee, DateTime CreatedAt,
         IReadOnlyList<ReceiptLine> Lines, decimal Total, decimal Paid, decimal Change, string Note);
+    private sealed record OrderReply(int OrderId, decimal Total, decimal Paid, decimal Debt, List<OrderLineReply>? Items);
+    private sealed record OrderLineReply(int ProductId, string Name, int Quantity, decimal Price, decimal Amount);
+    private sealed record ErrorReply(string? Code, string? Message);
     private sealed record StockUpdate(JsonElement ProductId, int? NewQty);
 
-    //Dữ liệu bên dưới chỉ để test, không phải dữ liệu từ database.
+    //Tạm dùng 10 sản phẩm mẫu để thử CREATE_ORDER trong lúc GET_PRODUCTS chưa sẵn sàng.
     private readonly List<Product> _products =
     [
-        new("SP001", "Nước suối", 8000m, 30),
-        new("SP002", "Cà phê lon", 12000m, 20),
-        new("SP003", "Bánh quy", 15000m, 15),
-        new("SP004", "Mì gói", 5000m, 40),
-        new("SP005", "Sữa hộp", 10000m, 25),
+        new(1, "8934000001", "Nước suối 500ml", 5000m, 96),
+        new(2, "8934000002", "Mì gói tôm chua cay", 4500m, 198),
+        new(3, "8934000003", "Sữa tươi 180ml", 8500m, 80),
+        new(4, "8934000004", "Dầu ăn 1 lít", 48000m, 28),
+        new(5, "8934000005", "Gạo ST25 5kg", 110000m, 19),
+        new(6, "8934000006", "Đường trắng 1kg", 23000m, 40),
+        new(7, "8934000007", "Nước mắm 500ml", 34000m, 24),
+        new(8, "8934000008", "Bánh quy hộp", 16000m, 3),
+        new(9, "8934000009", "Nước ngọt lon 330ml", 10000m, 117),
+        new(10, "8934000010", "Bột giặt 3kg", 145000m, 4),
     ];
 
     //Giỏ lưu mã sản phẩm và số lượng, các hóa đơn đã xử lý chỉ được giữ trong bộ nhớ của phiên chạy.
     private readonly Dictionary<string, int> _cart = [];
     private readonly List<ReceiptSnapshot> _completedSales = [];
 
-    //Kết nối và token được chuyển từ LoginForm để nhận thông báo và gửi yêu cầu đăng xuất.
-    private readonly TcpClient? _client;
-    private readonly string _token;
+    //Phiên kết nối đã đăng nhập được chuyển từ LoginForm, NetworkClient tự quản lý socket và token.
+    private readonly NetworkClient? _networkClient;
     private readonly string _employee;
     private readonly CultureInfo _currencyCulture = CultureInfo.GetCultureInfo("vi-VN");
-    private readonly CancellationTokenSource _networkCancellation = new();
     private readonly PrintDocument _invoiceDocument = new();
     private readonly Label _statusLabel = new();
     private ReceiptSnapshot? _receiptToPrint;
     private int _printLineIndex;
 
-    public POSForm() : this(null, string.Empty, "")
+    public POSForm() : this(null, "")
     {
     }
 
-    public POSForm(TcpClient? client, string token, string fullName)
+    public POSForm(NetworkClient? networkClient, string fullName)
     {
         InitializeComponent();
-        _client = client;
-        _token = token;
+        _networkClient = networkClient;
         _employee = fullName;
 
         Text = "Client POS";
@@ -62,9 +67,9 @@ public partial class POSForm : Form
         _statusLabel.AutoSize = false;
         _statusLabel.Location = new Point(15, 19);
         _statusLabel.Size = new Size(480, 28);
-        _statusLabel.Text = _client is null
-            ? "Chế độ thử: sản phẩm và tồn kho là dữ liệu minh họa."
-            : "Đã đăng nhập; danh mục sản phẩm hiện là dữ liệu minh họa.";
+        _statusLabel.Text = _networkClient is null
+            ? "Chế độ thiết kế: kết nối server chưa được cung cấp."
+            : "Đã kết nối; danh sách sản phẩm tạm thời dùng mã 1–10.";
         panel1.Controls.Add(_statusLabel);
 
         //Chỉ cho sửa số lượng trực tiếp trong giỏ, tránh người dùng vô tình thay đổi giá bán.
@@ -80,7 +85,7 @@ public partial class POSForm : Form
         btnXoaSanPham.Click += (_, _) => RemoveSelectedCartProduct();
         btnXoaGio.Click += (_, _) => ClearCart();
         btnDangXuat.Click += async (_, _) => await LogoutAsync();
-        btnThanhToan.Click += (_, _) => CompleteLocalSale();
+        btnThanhToan.Click += async (_, _) => await CompleteSaleAsync();
         txtTimSanPham.TextChanged += (_, _) => ShowProducts();
         txtTimSanPham.KeyDown += (_, e) =>
         {
@@ -96,12 +101,9 @@ public partial class POSForm : Form
         dataGridView2.CellEndEdit += CommitCartQuantity;
         _invoiceDocument.BeginPrint += (_, _) => _printLineIndex = 0;
         _invoiceDocument.PrintPage += PrintInvoicePage;
-        //Bắt đầu đọc thông báo nền sau khi form hiện; dùng token hủy khi POS đóng.
-        Shown += (_, _) =>
-        {
-            if (_client is not null)
-                _ = ListenForServerMessagesAsync(_networkCancellation.Token);
-        };
+        //NetworkClient đã có luồng nhận riêng, POS chỉ đăng ký sự kiện nhận push từ server.
+        if (_networkClient is not null)
+            _networkClient.PushMessageReceived += HandlePushMessage;
 
         ShowProducts();
         RefreshCart();
@@ -223,7 +225,7 @@ public partial class POSForm : Form
         RefreshCart();
     }
 
-    //Tiền thừa được tính tức thời; giá trị âm báo số tiền khách đưa chưa đủ.
+    //Tiền thừa được tính tức thời, giá trị âm báo số tiền khách đưa chưa đủ.
     private void UpdateChange()
     {
         decimal total = GetCartTotal();
@@ -243,9 +245,9 @@ public partial class POSForm : Form
         return product.Price * item.Value;
     });
 
-    private void CompleteLocalSale()
+    private async Task CompleteSaleAsync()
     {
-        //Kiểm tra đầu vào và tồn kho lại ở thời điểm thanh toán, không chỉ dựa vào lúc thêm hàng.
+        //Kiểm tra đầu vào cục bộ trước khi gửi đơn, server vẫn là nơi xác nhận tồn kho và giá cuối cùng.
         if (_cart.Count == 0)
         {
             MessageBox.Show("Giỏ hàng đang trống.", "Chưa thể thanh toán",
@@ -280,44 +282,106 @@ public partial class POSForm : Form
             return;
         }
 
-        //Tạo mã duy nhất trong phiên chạy và chụp chi tiết giỏ trước khi xóa dữ liệu nhập.
-        DateTime completedAt = DateTime.Now;
-        string receiptNumber = $"POS-{completedAt:yyyyMMddHHmmss}-{_completedSales.Count + 1:D3}";
-        ReceiptLine[] lines =
-        [
-            .. _cart.Select(item => new ReceiptLine(_products.Single(p => p.Code == item.Key), item.Value))
-        ];
-        _receiptToPrint = new ReceiptSnapshot(receiptNumber, _employee, completedAt, lines,
-            total, paid, paid - total, txtGhiChu.Text.Trim());
-
-        //Ghi nhận giao dịch và giảm tồn trong bộ nhớ của phiên POS; không đồng bộ lên server.
-        _completedSales.Add(_receiptToPrint);
-        foreach (ReceiptLine line in lines)
+        if (_networkClient is null || !_networkClient.IsConnected)
         {
-            int productIndex = _products.FindIndex(product => product.Code == line.Product.Code);
-            _products[productIndex] = _products[productIndex] with
-            {
-                Stock = _products[productIndex].Stock - line.Quantity
-            };
+            MessageBox.Show("Chưa kết nối server. Không thể gửi đơn hàng.", "Mất kết nối",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
         }
 
+        //Gửi ID số của sản phẩm, server tự lấy tên, giá và kiểm tra tồn kho trong database.
+        var items = _cart.Select(item =>
+        {
+            Product product = _products.Single(p => p.Code == item.Key);
+            return new { productId = product.ProductId, quantity = item.Value };
+        }).ToArray();
+
+        btnThanhToan.Enabled = false;
+        try
+        {
+            ProtocolMessage reply = await _networkClient.SendRequestAsync(MessageTypes.CreateOrder, new
+            {
+                items,
+                paymentMethod = "CASH",
+                customerId = (int?)null,
+                paidAmount = 0
+            });
+
+            if (reply.Type == MessageTypes.Error)
+            {
+                ShowOrderError(reply);
+                return;
+            }
+
+            if (reply.Type != MessageTypes.OrderOk)
+                throw new InvalidDataException($"Phản hồi không hợp lệ khi tạo đơn: {reply.Type}");
+
+            CreateReceiptFromServerReply(reply, paid);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or JsonException)
+        {
+            MessageBox.Show($"Không gửi/nhận được kết quả tạo đơn: {ex.Message}", "Lỗi thanh toán",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (!IsDisposed)
+                btnThanhToan.Enabled = true;
+        }
+    }
+
+    private void ShowOrderError(ProtocolMessage reply)
+    {
+        ErrorReply error = reply.GetData<ErrorReply>() ?? new ErrorReply(null, null);
+        string message = error.Message ?? "Server từ chối tạo đơn hàng.";
+        if (error.Code == "OUT_OF_STOCK")
+        {
+            MessageBox.Show(message, "Hết hàng / tồn kho thay đổi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            SetStatus(message);
+            return;
+        }
+
+        MessageBox.Show(message, $"Không thể thanh toán ({error.Code ?? "ERROR"})",
+            MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    private void CreateReceiptFromServerReply(ProtocolMessage reply, decimal cashReceived)
+    {
+        OrderReply order = reply.GetData<OrderReply>()
+            ?? throw new InvalidDataException("ORDER_OK không có dữ liệu đơn hàng.");
+        if (order.OrderId <= 0 || order.Items is not { Count: > 0 })
+            throw new InvalidDataException("ORDER_OK thiếu mã đơn hoặc chi tiết sản phẩm.");
+
+        //Chi tiết và giá trên hóa đơn lấy từ ORDER_OK để khớp dữ liệu server đã lưu.
+        ReceiptLine[] lines = order.Items.Select(item =>
+        {
+            Product? known = _products.FirstOrDefault(product => product.ProductId == item.ProductId);
+            Product product = new(item.ProductId, known?.Code ?? item.ProductId.ToString(CultureInfo.InvariantCulture),
+                item.Name, item.Price, known?.Stock ?? 0);
+            return new ReceiptLine(product, item.Quantity);
+        }).ToArray();
+        _receiptToPrint = new ReceiptSnapshot($"HD-{order.OrderId}", _employee, DateTime.Now,
+            lines, order.Total, cashReceived, cashReceived - order.Total, txtGhiChu.Text.Trim());
+        _completedSales.Add(_receiptToPrint);
+
+        //Không tự trừ tồn ở client, server phát STOCK_UPDATED sau khi commit đơn.
         _cart.Clear();
         txtKhachDua.Clear();
         txtGhiChu.Clear();
         RefreshCart();
-        SetStatus($"Đã ghi nhận tạm giao dịch {receiptNumber}; chưa lưu lên server/database.");
+        SetStatus($"Server đã ghi nhận đơn hàng #{order.OrderId}.");
 
         using var preview = new PrintPreviewDialog
         {
             Document = _invoiceDocument,
             Width = 1000,
             Height = 750,
-            Text = "Hóa đơn - đã ghi nhận tạm trên ClientPOS"
+            Text = $"Hóa đơn #{order.OrderId} - đã xác nhận từ server"
         };
         preview.ShowDialog(this);
     }
 
-    //Xác nhận/biên nhận giao dịch tạm trên client, không phải xác nhận từ server.
+    //In chi tiết hóa đơn chỉ sau khi server đã trả ORDER_OK.
     private void PrintInvoicePage(object? sender, PrintPageEventArgs e)
     {
         //Dữ liệu hóa đơn lấy từ ảnh chụp giao dịch, nên không bị ảnh hưởng khi giỏ đã được làm trống.
@@ -338,7 +402,7 @@ public partial class POSForm : Form
         graphics.DrawString("HÓA ĐƠN BÁN HÀNG", titleFont, Brushes.Black,
             new RectangleF(bounds.Left, y, bounds.Width, 32), centered);
         y += 38;
-        graphics.DrawString("ĐÃ NHẬN TIỀN - GHI NHẬN TẠM TRÊN CLIENTPOS", warningFont, Brushes.DarkRed,
+        graphics.DrawString("ĐƠN HÀNG ĐÃ ĐƯỢC SERVER XÁC NHẬN", warningFont, Brushes.DarkGreen,
             new RectangleF(bounds.Left, y, bounds.Width, 24), centered);
         y += 34;
         graphics.DrawString($"Mã hóa đơn: {receipt.ReceiptNumber}", regularFont, Brushes.Black, bounds.Left, y);
@@ -400,8 +464,6 @@ public partial class POSForm : Form
                 new RectangleF(bounds.Left, y, bounds.Width, 45));
             y += 48;
         }
-        graphics.DrawString("Giao dịch này chưa được lưu lên server/database.", regularFont, Brushes.DarkRed,
-            new RectangleF(bounds.Left, y, bounds.Width, 30));
         e.HasMorePages = false;
     }
 
@@ -413,44 +475,26 @@ public partial class POSForm : Form
             new RectangleF(bounds.Left, y, bounds.Width, 20), rightAligned);
     }
 
-    private async Task ListenForServerMessagesAsync(CancellationToken cancellationToken)
+    private void HandlePushMessage(ProtocolMessage message)
     {
-        //Một luồng đọc duy nhất sở hữu NetworkStream để nhận các thông báo server đẩy xuống.
-        try
-        {
-            NetworkStream stream = _client!.GetStream();
-            while (!cancellationToken.IsCancellationRequested)
-            {
-                ProtocolMessage? message = await FrameCodec.ReadAsync(stream, cancellationToken);
-                if (message is null)
-                {
-                    SetStatus("Server đã đóng kết nối. POS vẫn đang dùng dữ liệu minh họa.");
-                    return;
-                }
+        //NetworkClient đọc socket ở nền, đưa xử lý push về thread giao diện WinForms.
+        if (IsDisposed || !IsHandleCreated)
+            return;
 
-                if (message.Type == MessageTypes.StockUpdated)
-                {
-                    //Đọc mạng chạy nền, vì vậy chuyển cập nhật giao diện về UI thread của WinForms.
-                    if (!IsDisposed && IsHandleCreated)
-                        BeginInvoke(new Action(() => ApplyStockUpdate(message)));
-                }
-                else if (message.Type == MessageTypes.Error)
-                {
-                    string error = message.Data?.ToString() ?? "Server trả về lỗi không xác định.";
-                    SetStatus($"Server báo lỗi: {error}");
-                }
-            }
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        if (InvokeRequired)
         {
+            BeginInvoke(new Action(() => HandlePushMessage(message)));
+            return;
         }
-        catch (Exception ex) when (ex is IOException or SocketException)
+
+        if (message.Type == MessageTypes.StockUpdated)
         {
-            if (!cancellationToken.IsCancellationRequested)
-                SetStatus($"Mất kết nối server: {ex.Message}");
+            ApplyStockUpdate(message);
         }
-        catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
+        else if (message.Type == MessageTypes.Error)
         {
+            ErrorReply error = message.GetData<ErrorReply>() ?? new ErrorReply(null, null);
+            SetStatus($"Server báo lỗi {error.Code}: {error.Message ?? "không rõ nguyên nhân"}");
         }
     }
 
@@ -475,16 +519,22 @@ public partial class POSForm : Form
             return;
         }
 
-        string productId = update.ProductId.ValueKind switch
+        string productIdText = update.ProductId.ValueKind switch
         {
             JsonValueKind.String => update.ProductId.GetString() ?? string.Empty,
             JsonValueKind.Number => update.ProductId.GetRawText(),
             _ => string.Empty
         };
-        int productIndex = _products.FindIndex(product => product.Code == productId);
+        if (!int.TryParse(productIdText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int productId))
+        {
+            SetStatus($"Mã sản phẩm trong STOCK_UPDATED không hợp lệ: {productIdText}");
+            return;
+        }
+
+        int productIndex = _products.FindIndex(product => product.ProductId == productId);
         if (productIndex < 0)
         {
-            SetStatus($"Nhận cập nhật tồn kho cho mã {productId}, nhưng không có mã này trong danh sách POS.");
+            SetStatus($"Nhận cập nhật tồn kho cho productId {productId}, nhưng ID này không có trong danh sách POS.");
             return;
         }
 
@@ -492,7 +542,7 @@ public partial class POSForm : Form
         int newQuantity = update.NewQty.Value;
         _products[productIndex] = current with { Stock = newQuantity };
         RefreshCart();
-        SetStatus($"Đã nhận STOCK_UPDATED: {current.Name} còn {newQuantity}. Danh mục POS hiện là dữ liệu minh họa.");
+        SetStatus($"Đã cập nhật tồn kho {current.Name}: còn {newQuantity}.");
     }
 
     private async Task LogoutAsync()
@@ -501,14 +551,10 @@ public partial class POSForm : Form
         btnDangXuat.Enabled = false;
         try
         {
-            if (_client is { Connected: true } && !string.IsNullOrWhiteSpace(_token))
-            {
-                ProtocolMessage request = ProtocolMessage.Create(MessageTypes.Logout, token: _token);
-                request.RequestId = Guid.NewGuid().ToString("N");
-                await FrameCodec.WriteAsync(_client.GetStream(), request);
-            }
+            if (_networkClient?.IsConnected == true)
+                await _networkClient.SendOneWayAsync(MessageTypes.Logout);
         }
-        catch (Exception ex) when (ex is IOException or SocketException or ObjectDisposedException)
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or ObjectDisposedException)
         {
             MessageBox.Show($"Không gửi được yêu cầu đăng xuất đến server: {ex.Message}\nCửa sổ POS vẫn sẽ đóng.",
                 "Lỗi đăng xuất", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -539,11 +585,13 @@ public partial class POSForm : Form
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        //Dừng đọc nền và giải phóng socket, máy in khi nhân viên đóng/đăng xuất khỏi POS.
-        _networkCancellation.Cancel();
-        _client?.Dispose();
+        //Hủy đăng ký push và giải phóng phiên mạng cùng tài nguyên in khi đóng POS.
+        if (_networkClient is not null)
+        {
+            _networkClient.PushMessageReceived -= HandlePushMessage;
+            _networkClient.Dispose();
+        }
         _invoiceDocument.Dispose();
-        _networkCancellation.Dispose();
         base.OnFormClosed(e);
     }
 }
