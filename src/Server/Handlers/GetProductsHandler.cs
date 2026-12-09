@@ -77,8 +77,8 @@ namespace Server.Handlers
                 ));
             }
 
-            // Nếu MessageTypes của Common đã có hằng số GetProductsOk thì dùng MessageTypes.GetProductsOk
-            return Message.Create("GET_PRODUCTS_OK", new { items }, request.RequestId);
+            
+            return Message.Create(MessageTypes.ProductList, new { items }, request.RequestId);
         }
     }
 }
