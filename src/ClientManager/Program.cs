@@ -6,6 +6,11 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        using var loginForm = new FrmLogin();
+        if (loginForm.ShowDialog() == DialogResult.OK)
+        {
+            Application.Run(new MainForm());
+        }
+       
     }
 }

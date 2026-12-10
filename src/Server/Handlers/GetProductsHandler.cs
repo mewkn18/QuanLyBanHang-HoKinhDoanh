@@ -77,7 +77,6 @@ namespace Server.Handlers
                 ));
             }
 
-            
             return Message.Create(MessageTypes.ProductList, new { items }, request.RequestId);
         }
     }
