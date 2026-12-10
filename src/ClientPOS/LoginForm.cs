@@ -1,7 +1,7 @@
-﻿using System.Net.Sockets;
+﻿using System.IO;
 using System.Text.Json;
 using Common;
-using ProtocolMessage = Common.Message;
+using Common.Networking;
 
 namespace ClientPOS;
 
@@ -51,7 +51,7 @@ public partial class LoginForm : Form
 
     private async Task LoginAsync()
     {
-        //Loại bỏ khoảng trắng thừa ở tên tài khoản, giữ nguyên mật khẩu người dùng nhập.
+        //Loại bỏ khoảng trắng thừa ở tên tài khoản và giữ nguyên mật khẩu người dùng nhập.
         string username = txtTenDangNhap.Text.Trim();
         string password = txtMatKhau.Text;
         if (username.Length == 0 || password.Length == 0)
@@ -63,17 +63,15 @@ public partial class LoginForm : Form
 
         btnDangNhap.Enabled = false;
         label5.Text = "Đang kết nối server...";
-        TcpClient? client = new();
+        NetworkClient? client = new();
         try
         {
-            //ClientPOS gửi yêu cầu LOGIN theo giao thức chung, không kết nối database trực tiếp.
-            await client.ConnectAsync(ServerHost, ServerPort);
-            var request = ProtocolMessage.Create(MessageTypes.Login, new { username, password });
-            request.RequestId = Guid.NewGuid().ToString("N");
-            NetworkStream stream = client.GetStream();
-            await FrameCodec.WriteAsync(stream, request);
-            ProtocolMessage reply = await FrameCodec.ReadAsync(stream)
-                ?? throw new IOException("Server đã đóng kết nối trước khi phản hồi.");
+            //NetworkClient quản lý kết nối, framing TCP, requestId, timeout và token phiên.
+            bool connected = await client.ConnectAsync(ServerHost, ServerPort);
+            if (!connected)
+                throw new IOException($"Không kết nối được tới server {ServerHost}:{ServerPort}.");
+
+            var reply = await client.SendRequestAsync(MessageTypes.Login, new { username, password });
 
             //Báo lỗi xác thực server trả về thay vì mở màn hình POS.
             if (reply.Type == MessageTypes.Error)
@@ -100,26 +98,29 @@ public partial class LoginForm : Form
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(client.Token))
+                throw new InvalidDataException("NetworkClient không nhận được token phiên từ server.");
+
             string? preferenceWarning = SaveUsernamePreference(username);
-            //Giữ kết nối TCP đã đăng nhập và chuyển token sang POS để dùng cho phiên làm việc.
-            TcpClient authenticatedClient = client;
+            //Chuyển phiên NetworkClient đã xác thực sang POS, POS dùng lại chính kết nối này.
+            NetworkClient authenticatedClient = client;
             client = null;
             label5.Text = preferenceWarning ?? "Đăng nhập thành công.";
-            using POSForm pos = new(authenticatedClient, data.Token, data.FullName ?? username);
+            using POSForm pos = new(authenticatedClient, data.FullName ?? username);
             Hide();
             pos.ShowDialog(this);
             Show();
             Activate();
         }
-        catch (Exception ex) when (ex is SocketException or IOException or InvalidDataException or
-                                   InvalidOperationException or JsonException)
+        catch (Exception ex) when (ex is IOException or InvalidDataException or
+                                   InvalidOperationException or JsonException or TimeoutException)
         {
             label5.Text = $"Không thể đăng nhập: {ex.Message}";
             MessageBox.Show(label5.Text, "Lỗi kết nối", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
-            //Kết nối chỉ được giữ lại khi chuyển sang POS, các trường hợp khác thì đóng socket.
+            //Chỉ giữ NetworkClient khi đã chuyển phiên sang POS, mọi trường hợp lỗi đều giải phóng nó.
             client?.Dispose();
             btnDangNhap.Enabled = true;
         }
