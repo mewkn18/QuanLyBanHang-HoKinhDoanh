@@ -30,6 +30,20 @@ public static class MessageTypes
     public const string ReportData = "REPORT_DATA";
     // F8
     public const string SaveUser = "SAVE_USER";
+    // F6 công nợ, F8 nhân viên (TV2)
+    public const string GetUsers = "GET_USERS";
+    public const string UserList = "USER_LIST";
+    public const string SaveUserOk = "SAVE_USER_OK";
+    public const string GetCustomers = "GET_CUSTOMERS";
+    public const string CustomerList = "CUSTOMER_LIST";
+    public const string SaveCustomer = "SAVE_CUSTOMER";
+    public const string SaveCustomerOk = "SAVE_CUSTOMER_OK";
+    public const string GetDebts = "GET_DEBTS";
+    public const string DebtList = "DEBT_LIST";
+    public const string GetDebtDetail = "GET_DEBT_DETAIL";
+    public const string DebtDetail = "DEBT_DETAIL";
+    public const string PayDebt = "PAY_DEBT";
+    public const string PayDebtOk = "PAY_DEBT_OK";
     // Server đẩy xuống client
     public const string StockUpdated = "STOCK_UPDATED";
     public const string NewOrderNotify = "NEW_ORDER_NOTIFY";
