@@ -9,8 +9,10 @@ namespace ClientPOS;
 
 public partial class POSForm : Form
 {
-    //Các kiểu này gom dữ liệu sản phẩm, dòng hàng và ảnh chụp giao dịch để dùng khi tính tiền/in hóa đơn.
-    private sealed record Product(int ProductId, string Code, string Name, decimal Price, int Stock);
+    //Các kiểu dữ liệu khớp GET_PRODUCTS và được dùng khi tính tiền/in hóa đơn.
+    private sealed record Product(int ProductId, string? Barcode, string Name, string Unit,
+        decimal ImportPrice, decimal Price, int Stock, int MinStock, bool IsDiscontinued);
+    private sealed record ProductListReply(List<Product>? Items);
     private sealed record ReceiptLine(Product Product, int Quantity);
     private sealed record ReceiptSnapshot(string ReceiptNumber, string Employee, DateTime CreatedAt,
         IReadOnlyList<ReceiptLine> Lines, decimal Total, decimal Paid, decimal Change, string Note);
@@ -19,23 +21,10 @@ public partial class POSForm : Form
     private sealed record ErrorReply(string? Code, string? Message);
     private sealed record StockUpdate(JsonElement ProductId, int? NewQty);
 
-    //Tạm dùng 10 sản phẩm mẫu để thử CREATE_ORDER trong lúc GET_PRODUCTS chưa sẵn sàng.
-    private readonly List<Product> _products =
-    [
-        new(1, "8934000001", "Nước suối 500ml", 5000m, 96),
-        new(2, "8934000002", "Mì gói tôm chua cay", 4500m, 198),
-        new(3, "8934000003", "Sữa tươi 180ml", 8500m, 80),
-        new(4, "8934000004", "Dầu ăn 1 lít", 48000m, 28),
-        new(5, "8934000005", "Gạo ST25 5kg", 110000m, 19),
-        new(6, "8934000006", "Đường trắng 1kg", 23000m, 40),
-        new(7, "8934000007", "Nước mắm 500ml", 34000m, 24),
-        new(8, "8934000008", "Bánh quy hộp", 16000m, 3),
-        new(9, "8934000009", "Nước ngọt lon 330ml", 10000m, 117),
-        new(10, "8934000010", "Bột giặt 3kg", 145000m, 4),
-    ];
+    private readonly List<Product> _products = [];
 
-    //Giỏ lưu mã sản phẩm và số lượng, các hóa đơn đã xử lý chỉ được giữ trong bộ nhớ của phiên chạy.
-    private readonly Dictionary<string, int> _cart = [];
+    //Giỏ lưu productId và số lượng; hóa đơn đã xử lý chỉ được giữ trong phiên chạy.
+    private readonly Dictionary<int, int> _cart = [];
     private readonly List<ReceiptSnapshot> _completedSales = [];
 
     //Phiên kết nối đã đăng nhập được chuyển từ LoginForm, NetworkClient tự quản lý socket và token.
@@ -69,7 +58,7 @@ public partial class POSForm : Form
         _statusLabel.Size = new Size(480, 28);
         _statusLabel.Text = _networkClient is null
             ? "Chế độ thiết kế: kết nối server chưa được cung cấp."
-            : "Đã kết nối; danh sách sản phẩm tạm thời dùng mã 1–10.";
+            : "Đang tải danh sách sản phẩm từ server...";
         panel1.Controls.Add(_statusLabel);
 
         //Chỉ cho sửa số lượng trực tiếp trong giỏ, tránh người dùng vô tình thay đổi giá bán.
@@ -103,24 +92,86 @@ public partial class POSForm : Form
         _invoiceDocument.PrintPage += PrintInvoicePage;
         //NetworkClient đã có luồng nhận riêng, POS chỉ đăng ký sự kiện nhận push từ server.
         if (_networkClient is not null)
+        {
             _networkClient.PushMessageReceived += HandlePushMessage;
+            Shown += async (_, _) => await LoadProductsAsync();
+        }
 
         ShowProducts();
         RefreshCart();
     }
 
-    //Lọc theo mã/tên và trừ số lượng đã nằm trong giỏ để hiển thị lượng còn có thể chọn.
+    // Gửi GET_PRODUCTS, kiểm tra PRODUCT_LIST.items rồi thay danh mục hiển thị bằng dữ liệu server.
+    private async Task LoadProductsAsync()
+    {
+        if (_networkClient is null || !_networkClient.IsConnected)
+        {
+            SetStatus("Không có kết nối server để tải danh sách sản phẩm.");
+            MessageBox.Show("Không có kết nối server để tải danh sách sản phẩm.", "Lỗi tải sản phẩm",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        try
+        {
+            ProtocolMessage reply = await _networkClient.SendRequestAsync(MessageTypes.GetProducts);
+            if (reply.Type == MessageTypes.Error)
+            {
+                ErrorReply error = reply.GetData<ErrorReply>() ?? new ErrorReply(null, null);
+                string message = error.Message ?? "Server từ chối tải danh sách sản phẩm.";
+                SetStatus(message);
+                MessageBox.Show(message, $"Không thể tải sản phẩm ({error.Code ?? "ERROR"})",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            if (reply.Type != MessageTypes.ProductList)
+                throw new InvalidDataException($"Phản hồi không hợp lệ khi tải sản phẩm: {reply.Type}");
+
+            ProductListReply response = reply.GetData<ProductListReply>()
+                ?? throw new InvalidDataException("PRODUCT_LIST không có dữ liệu.");
+            if (response.Items is null)
+                throw new InvalidDataException("PRODUCT_LIST thiếu danh sách items.");
+
+            HashSet<int> productIds = [];
+            foreach (Product product in response.Items)
+            {
+                if (product.ProductId <= 0 || !productIds.Add(product.ProductId) ||
+                    string.IsNullOrWhiteSpace(product.Name) || product.Price < 0 || product.Stock < 0 ||
+                    product.MinStock < 0)
+                    throw new InvalidDataException("Danh sách sản phẩm chứa dữ liệu không hợp lệ.");
+            }
+
+            _products.Clear();
+            _products.AddRange(response.Items);
+            ShowProducts();
+            SetStatus($"Đã tải {_products.Count} sản phẩm từ server.");
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or
+                                   JsonException or OperationCanceledException)
+        {
+            if (IsDisposed)
+                return;
+
+            SetStatus($"Không tải được danh sách sản phẩm: {ex.Message}");
+            MessageBox.Show($"Không tải được danh sách sản phẩm: {ex.Message}", "Lỗi tải sản phẩm",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    //Lọc theo barcode/tên, loại sản phẩm ngừng bán và trừ số lượng đã nằm trong giỏ.
     private void ShowProducts()
     {
         string query = txtTimSanPham.Text.Trim();
         dataGridView1.Rows.Clear();
-        foreach (Product product in _products.Where(p =>
-                     p.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
-                     p.Code.Contains(query, StringComparison.CurrentCultureIgnoreCase)))
+        foreach (Product product in _products.Where(p => !p.IsDiscontinued &&
+                     (p.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase) ||
+                      (p.Barcode?.Contains(query, StringComparison.CurrentCultureIgnoreCase) ?? false))))
         {
-            int inCart = _cart.TryGetValue(product.Code, out int quantity) ? quantity : 0;
+            int inCart = _cart.TryGetValue(product.ProductId, out int quantity) ? quantity : 0;
             int available = Math.Max(0, product.Stock - inCart);
-            int row = dataGridView1.Rows.Add(product.Code, product.Name,
+            string barcode = product.Barcode ?? product.ProductId.ToString(CultureInfo.InvariantCulture);
+            int row = dataGridView1.Rows.Add(barcode, product.Name,
                 FormatMoney(product.Price), available);
             dataGridView1.Rows[row].Tag = product;
         }
@@ -139,15 +190,15 @@ public partial class POSForm : Form
             return;
         }
 
-        int inCart = _cart.TryGetValue(product.Code, out int current) ? current : 0;
-        if (inCart >= product.Stock)
+        int inCart = _cart.TryGetValue(product.ProductId, out int current) ? current : 0;
+        if (product.IsDiscontinued || inCart >= product.Stock)
         {
             MessageBox.Show("Số lượng trong giỏ đã đạt tồn kho hiện có.", "Không đủ tồn kho",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
-        _cart[product.Code] = inCart + 1;
+        _cart[product.ProductId] = inCart + 1;
         RefreshCart();
     }
 
@@ -160,7 +211,7 @@ public partial class POSForm : Form
             return;
         }
 
-        _cart.Remove(product.Code);
+        _cart.Remove(product.ProductId);
         RefreshCart();
     }
 
@@ -178,9 +229,9 @@ public partial class POSForm : Form
         decimal total = 0;
         int itemCount = 0;
 
-        foreach ((string code, int quantity) in _cart)
+        foreach ((int productId, int quantity) in _cart)
         {
-            Product product = _products.Single(p => p.Code == code);
+            Product product = _products.Single(p => p.ProductId == productId);
             decimal lineTotal = product.Price * quantity;
             total += lineTotal;
             itemCount += quantity;
@@ -221,7 +272,7 @@ public partial class POSForm : Form
                 CultureInfo.CurrentCulture), out int quantity))
             return;
 
-        _cart[product.Code] = quantity;
+        _cart[product.ProductId] = quantity;
         RefreshCart();
     }
 
@@ -241,7 +292,7 @@ public partial class POSForm : Form
     // Tính tổng từ giá hiện tại của danh mục và số lượng từng mã trong giỏ.
     private decimal GetCartTotal() => _cart.Sum(item =>
     {
-        Product product = _products.Single(p => p.Code == item.Key);
+        Product product = _products.Single(p => p.ProductId == item.Key);
         return product.Price * item.Value;
     });
 
@@ -263,10 +314,10 @@ public partial class POSForm : Form
             return;
         }
 
-        foreach ((string code, int quantity) in _cart)
+        foreach ((int productId, int quantity) in _cart)
         {
-            Product product = _products.Single(p => p.Code == code);
-            if (quantity > product.Stock)
+            Product product = _products.Single(p => p.ProductId == productId);
+            if (product.IsDiscontinued || quantity > product.Stock)
             {
                 MessageBox.Show($"Tồn kho hiện tại của {product.Name} không đủ số lượng trong giỏ.",
                     "Không đủ tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -290,11 +341,7 @@ public partial class POSForm : Form
         }
 
         //Gửi ID số của sản phẩm, server tự lấy tên, giá và kiểm tra tồn kho trong database.
-        var items = _cart.Select(item =>
-        {
-            Product product = _products.Single(p => p.Code == item.Key);
-            return new { productId = product.ProductId, quantity = item.Value };
-        }).ToArray();
+        var items = _cart.Select(item => new { productId = item.Key, quantity = item.Value }).ToArray();
 
         btnThanhToan.Enabled = false;
         try
@@ -356,8 +403,9 @@ public partial class POSForm : Form
         ReceiptLine[] lines = order.Items.Select(item =>
         {
             Product? known = _products.FirstOrDefault(product => product.ProductId == item.ProductId);
-            Product product = new(item.ProductId, known?.Code ?? item.ProductId.ToString(CultureInfo.InvariantCulture),
-                item.Name, item.Price, known?.Stock ?? 0);
+            Product product = known is not null
+                ? known with { Name = item.Name, Price = item.Price }
+                : new Product(item.ProductId, null, item.Name, string.Empty, 0, item.Price, 0, 0, false);
             return new ReceiptLine(product, item.Quantity);
         }).ToArray();
         _receiptToPrint = new ReceiptSnapshot($"HD-{order.OrderId}", _employee, DateTime.Now,
@@ -498,6 +546,7 @@ public partial class POSForm : Form
         }
     }
 
+    // Cập nhật tồn của đúng productId từ STOCK_UPDATED rồi làm mới lưới và số lượng trong giỏ.
     private void ApplyStockUpdate(ProtocolMessage message)
     {
         //Server gửi { productId, newQty }, kiểm tra dữ liệu trước khi sửa danh mục đang hiển thị.
