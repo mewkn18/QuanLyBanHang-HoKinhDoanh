@@ -14,6 +14,7 @@ namespace Server.Handlers;
 /// </summary>
 public sealed class SaveProductHandler : IMessageHandler
 {
+    public string[]? AllowedRoles => new[] { Roles.ChuHo };
     private sealed record SaveProductRequest(
         int? ProductId,
         string? Barcode,

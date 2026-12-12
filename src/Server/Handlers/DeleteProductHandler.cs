@@ -13,6 +13,7 @@ namespace Server.Handlers;
 /// </summary>
 public sealed class DeleteProductHandler : IMessageHandler
 {
+    public string[]? AllowedRoles => new[] { Roles.ChuHo };
     private sealed record DeleteProductRequest(int ProductId);
 
     public string Type => MessageTypes.DeleteProduct;
