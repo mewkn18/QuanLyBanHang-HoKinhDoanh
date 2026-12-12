@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace ClientManager
 {
-    public partial class FrmInventory : 
+    public partial class FrmInventory :
         Form
     {
         // Đổi thành false để nối NetworkClient thật với Server
@@ -22,12 +22,68 @@ namespace ClientManager
         public FrmInventory()
         {
             InitializeComponent();
+            AppSession.Client.PushMessageReceived += OnInventoryPushReceived;
         }
         private async void FrmInventory_Load(object sender, EventArgs e)
         {
             await LoadInventoryAsync();
         }
 
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            AppSession.Client.PushMessageReceived -= OnInventoryPushReceived;
+            base.OnFormClosed(e);
+        }
+
+        private void OnInventoryPushReceived(Common.Message msg)
+        {
+            if (!string.Equals(msg.Type, "STOCK_UPDATED", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            // Nếu Server gửi kèm productId và newStock thì cập nhật trực tiếp dòng đó
+            if (TryParseStockUpdatedData(msg.Data, out int productId, out int newStock))
+            {
+                ApplyStockUpdatedFromServer(productId, newStock);
+                return;
+            }
+
+            // Nếu Server chỉ gửi tín hiệu STOCK_UPDATED chung thì tải lại toàn bộ tồn kho
+            if (!IsDisposed && IsHandleCreated)
+            {
+                BeginInvoke(new Action(async () =>
+                {
+                    await LoadInventoryAsync();
+                }));
+            }
+        }
+
+        private static bool TryParseStockUpdatedData(object? data, out int productId, out int newStock)
+        {
+            productId = 0;
+            newStock = 0;
+
+            if (data is not JsonElement el || el.ValueKind != JsonValueKind.Object)
+                return false;
+
+            bool hasId = TryGetIntProperty(el, out productId, "productId", "ProductId", "id", "Id");
+            bool hasStock = TryGetIntProperty(el, out newStock, "newStock", "NewStock", "stock", "Stock");
+            return hasId && hasStock;
+        }
+
+        private static bool TryGetIntProperty(JsonElement obj, out int value, params string[] names)
+        {
+            foreach (string name in names)
+            {
+                if (obj.TryGetProperty(name, out var prop) &&
+                    prop.ValueKind == JsonValueKind.Number &&
+                    prop.TryGetInt32(out value))
+                {
+                    return true;
+                }
+            }
+            value = 0;
+            return false;
+        }
         // Phím tắt F3 để bật/tắt nhanh bộ lọc sản phẩm sắp hết hàng
         private void FrmInventory_KeyDown(object sender, KeyEventArgs e)
         {
@@ -297,6 +353,8 @@ namespace ClientManager
             }
         }
     }
+
+
 
     public class InventoryItem
     {

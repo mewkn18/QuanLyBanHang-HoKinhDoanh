@@ -48,9 +48,37 @@ public class MainForm : Form
 
         _login.Click += async (_, _) => await DoLoginAsync();
         _ping.Click += async (_, _) => await DoPingAsync();
-        FormClosed += (_, _) => _tcp?.Close();
+        AppSession.Client.PushMessageReceived += OnMainPushMessageReceived;
+        
     }
 
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        AppSession.Client.PushMessageReceived -= OnMainPushMessageReceived;
+        _tcp?.Close();
+        base.OnFormClosed(e);
+    }
+
+    private void OnMainPushMessageReceived(Message msg)
+    {
+        if (!string.Equals(msg.Type, "NEW_ORDER_NOTIFY", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (!IsHandleCreated || IsDisposed)
+            return;
+
+        BeginInvoke(new Action(() =>
+        {
+            Log("Nhận sự kiện đẩy: NEW_ORDER_NOTIFY");
+            MessageBox.Show(
+                this,
+                "Có đơn mới vừa được tạo từ Server!",
+                "Có đơn mới",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information
+            );
+        }));
+    }
     private void Log(string text) => _log.AppendText(text + Environment.NewLine);
 
     private async Task DoLoginAsync()
