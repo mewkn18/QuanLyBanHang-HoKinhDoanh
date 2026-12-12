@@ -52,6 +52,10 @@
             panel4 = new Panel();
             label13 = new Label();
             label12 = new Label();
+            label14 = new Label();
+            cboPaymentMethod = new ComboBox();
+            label15 = new Label();
+            txtCustomerId = new TextBox();
             txtKhachDua = new TextBox();
             txtGhiChu = new TextBox();
             btnThanhToan = new Button();
@@ -261,6 +265,10 @@
             // 
             // panel4
             // 
+            panel4.Controls.Add(cboPaymentMethod);
+            panel4.Controls.Add(label14);
+            panel4.Controls.Add(txtCustomerId);
+            panel4.Controls.Add(label15);
             panel4.Controls.Add(label13);
             panel4.Controls.Add(label12);
             panel4.Controls.Add(txtKhachDua);
@@ -288,6 +296,42 @@
             label13.TabIndex = 12;
             label13.Text = "VNĐ";
             // 
+            // label14
+            //
+            label14.AutoSize = true;
+            label14.Location = new Point(1050, 29);
+            label14.Name = "label14";
+            label14.Size = new Size(94, 25);
+            label14.TabIndex = 13;
+            label14.Text = "Thanh toán:";
+            //
+            // cboPaymentMethod
+            //
+            cboPaymentMethod.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboPaymentMethod.FormattingEnabled = true;
+            cboPaymentMethod.Location = new Point(1155, 25);
+            cboPaymentMethod.Name = "cboPaymentMethod";
+            cboPaymentMethod.Size = new Size(185, 33);
+            cboPaymentMethod.TabIndex = 14;
+            //
+            // label15
+            //
+            label15.AutoSize = true;
+            label15.Location = new Point(1050, 77);
+            label15.Name = "label15";
+            label15.Size = new Size(79, 25);
+            label15.TabIndex = 15;
+            label15.Text = "Mã khách:";
+            //
+            // txtCustomerId
+            //
+            txtCustomerId.Location = new Point(1155, 73);
+            txtCustomerId.Name = "txtCustomerId";
+            txtCustomerId.Size = new Size(185, 31);
+            txtCustomerId.TabIndex = 16;
+            txtCustomerId.Visible = false;
+            label15.Visible = false;
+            //
             // label12
             // 
             label12.AutoSize = true;
@@ -446,6 +490,10 @@
         private Button btnThemVaoGio;
         private Label label12;
         private Label label13;
+        private Label label14;
+        private ComboBox cboPaymentMethod;
+        private Label label15;
+        private TextBox txtCustomerId;
         private DataGridViewTextBoxColumn colMaSP;
         private DataGridViewTextBoxColumn colSanPham;
         private DataGridViewTextBoxColumn colGia;

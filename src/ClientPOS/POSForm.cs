@@ -13,9 +13,11 @@ public partial class POSForm : Form
     private sealed record Product(int ProductId, string? Barcode, string Name, string Unit,
         decimal ImportPrice, decimal Price, int Stock, int MinStock, bool IsDiscontinued);
     private sealed record ProductListReply(List<Product>? Items);
+    private sealed record PaymentMethodChoice(string Label, string Method);
     private sealed record ReceiptLine(Product Product, int Quantity);
     private sealed record ReceiptSnapshot(string ReceiptNumber, string Employee, DateTime CreatedAt,
-        IReadOnlyList<ReceiptLine> Lines, decimal Total, decimal Paid, decimal Change, string Note);
+        IReadOnlyList<ReceiptLine> Lines, decimal Total, decimal Paid, decimal Change, decimal Debt,
+        int? CustomerId, string PaymentMethod, string Note);
     private sealed record OrderReply(int OrderId, decimal Total, decimal Paid, decimal Debt, List<OrderLineReply>? Items);
     private sealed record OrderLineReply(int ProductId, string Name, int Quantity, decimal Price, decimal Amount);
     private sealed record ErrorReply(string? Code, string? Message);
@@ -53,6 +55,13 @@ public partial class POSForm : Form
         label11.Text = FormatMoney(0);
         label12.Text = FormatMoney(0);
         label5.Text = "GHI CHÚ";
+        cboPaymentMethod.DataSource = new[]
+        {
+            new PaymentMethodChoice("Tiền mặt", "CASH"),
+            new PaymentMethodChoice("Chuyển khoản", "TRANSFER"),
+            new PaymentMethodChoice("Ghi nợ", "DEBT")
+        };
+        cboPaymentMethod.DisplayMember = nameof(PaymentMethodChoice.Label);
         _statusLabel.AutoSize = false;
         _statusLabel.Location = new Point(15, 19);
         _statusLabel.Size = new Size(480, 28);
@@ -85,6 +94,12 @@ public partial class POSForm : Form
             }
         };
         txtKhachDua.TextChanged += (_, _) => UpdateChange();
+        txtCustomerId.KeyPress += (_, e) =>
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                e.Handled = true;
+        };
+        cboPaymentMethod.SelectedIndexChanged += (_, _) => UpdatePaymentControls();
         dataGridView1.CellDoubleClick += (_, _) => AddSelectedProduct();
         dataGridView2.CellValidating += ValidateCartQuantity;
         dataGridView2.CellEndEdit += CommitCartQuantity;
@@ -97,8 +112,20 @@ public partial class POSForm : Form
             Shown += async (_, _) => await LoadProductsAsync();
         }
 
+        UpdatePaymentControls();
         ShowProducts();
         RefreshCart();
+    }
+
+    private void UpdatePaymentControls()
+    {
+        bool isDebt = (cboPaymentMethod.SelectedItem as PaymentMethodChoice)?.Method == "DEBT";
+        label15.Visible = isDebt;
+        txtCustomerId.Visible = isDebt;
+        label9.Text = isDebt ? "Trả trước:" :
+            (cboPaymentMethod.SelectedItem as PaymentMethodChoice)?.Method == "TRANSFER" ? "Đã nhận:" : "Khách đưa:";
+        label10.Text = isDebt ? "Còn nợ:" : "Tiền thừa:";
+        UpdateChange();
     }
 
     // Gửi GET_PRODUCTS, kiểm tra PRODUCT_LIST.items rồi thay danh mục hiển thị bằng dữ liệu server.
@@ -276,17 +303,24 @@ public partial class POSForm : Form
         RefreshCart();
     }
 
-    //Tiền thừa được tính tức thời, giá trị âm báo số tiền khách đưa chưa đủ.
+    //Cập nhật tiền thừa cho CASH/TRANSFER hoặc số còn nợ cho DEBT.
     private void UpdateChange()
     {
         decimal total = GetCartTotal();
+        bool isDebt = (cboPaymentMethod.SelectedItem as PaymentMethodChoice)?.Method == "DEBT";
+        if (isDebt && string.IsNullOrWhiteSpace(txtKhachDua.Text))
+        {
+            label12.Text = FormatMoney(total);
+            return;
+        }
+
         if (!decimal.TryParse(txtKhachDua.Text, NumberStyles.Number, _currencyCulture, out decimal paid))
         {
             label12.Text = txtKhachDua.Text.Length == 0 ? FormatMoney(0) : "Số tiền không hợp lệ";
             return;
         }
 
-        label12.Text = FormatMoney(paid - total);
+        label12.Text = FormatMoney(isDebt ? total - paid : paid - total);
     }
 
     // Tính tổng từ giá hiện tại của danh mục và số lượng từng mã trong giỏ.
@@ -306,9 +340,37 @@ public partial class POSForm : Form
             return;
         }
 
-        if (!decimal.TryParse(txtKhachDua.Text, NumberStyles.Number, _currencyCulture, out decimal paid))
+        PaymentMethodChoice? paymentMethod = cboPaymentMethod.SelectedItem as PaymentMethodChoice;
+        if (paymentMethod is null)
         {
-            MessageBox.Show("Vui lòng nhập số tiền khách đưa hợp lệ.", "Số tiền không hợp lệ",
+            MessageBox.Show("Vui lòng chọn hình thức thanh toán.", "Thiếu hình thức thanh toán",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
+        int? customerId = null;
+        if (paymentMethod.Method == "DEBT")
+        {
+            if (!int.TryParse(txtCustomerId.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int parsedCustomerId) ||
+                parsedCustomerId <= 0)
+            {
+                MessageBox.Show("Ghi nợ bắt buộc phải nhập mã khách hàng hợp lệ.", "Chưa chọn khách hàng",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCustomerId.Focus();
+                return;
+            }
+
+            customerId = parsedCustomerId;
+        }
+
+        decimal paid;
+        if (paymentMethod.Method == "DEBT" && string.IsNullOrWhiteSpace(txtKhachDua.Text))
+        {
+            paid = 0;
+        }
+        else if (!decimal.TryParse(txtKhachDua.Text, NumberStyles.Number, _currencyCulture, out paid))
+        {
+            MessageBox.Show("Vui lòng nhập số tiền hợp lệ.", "Số tiền không hợp lệ",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             txtKhachDua.Focus();
             return;
@@ -326,10 +388,27 @@ public partial class POSForm : Form
         }
 
         decimal total = GetCartTotal();
-        if (paid < total)
+        if (paid < 0 || (paymentMethod.Method == "DEBT" && paid > total))
         {
-            MessageBox.Show("Số tiền khách đưa chưa đủ.", "Thiếu tiền",
+            MessageBox.Show("Tiền trả trước phải nằm trong khoảng từ 0 đến tổng đơn hàng.", "Số tiền không hợp lệ",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtKhachDua.Focus();
+            return;
+        }
+
+        if (paymentMethod.Method != "DEBT" && paid < total)
+        {
+            MessageBox.Show("Số tiền khách thanh toán chưa đủ.", "Thiếu tiền",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtKhachDua.Focus();
+            return;
+        }
+
+        if (paymentMethod.Method == "TRANSFER" && paid != total)
+        {
+            MessageBox.Show("Số tiền chuyển khoản phải bằng đúng tổng đơn hàng.", "Số tiền không hợp lệ",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtKhachDua.Focus();
             return;
         }
 
@@ -349,9 +428,9 @@ public partial class POSForm : Form
             ProtocolMessage reply = await _networkClient.SendRequestAsync(MessageTypes.CreateOrder, new
             {
                 items,
-                paymentMethod = "CASH",
-                customerId = (int?)null,
-                paidAmount = 0
+                paymentMethod = paymentMethod.Method,
+                customerId,
+                paidAmount = paymentMethod.Method == "DEBT" ? paid : 0
             });
 
             if (reply.Type == MessageTypes.Error)
@@ -363,7 +442,7 @@ public partial class POSForm : Form
             if (reply.Type != MessageTypes.OrderOk)
                 throw new InvalidDataException($"Phản hồi không hợp lệ khi tạo đơn: {reply.Type}");
 
-            CreateReceiptFromServerReply(reply, paid);
+            CreateReceiptFromServerReply(reply, paymentMethod.Method, customerId, paid);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or TimeoutException or JsonException)
         {
@@ -392,7 +471,8 @@ public partial class POSForm : Form
             MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
-    private void CreateReceiptFromServerReply(ProtocolMessage reply, decimal cashReceived)
+    private void CreateReceiptFromServerReply(ProtocolMessage reply, string paymentMethod, int? customerId,
+        decimal amountReceived)
     {
         OrderReply order = reply.GetData<OrderReply>()
             ?? throw new InvalidDataException("ORDER_OK không có dữ liệu đơn hàng.");
@@ -408,13 +488,23 @@ public partial class POSForm : Form
                 : new Product(item.ProductId, null, item.Name, string.Empty, 0, item.Price, 0, 0, false);
             return new ReceiptLine(product, item.Quantity);
         }).ToArray();
+        decimal change = paymentMethod == "CASH" ? amountReceived - order.Total : 0;
+        decimal amountPaid = paymentMethod == "CASH" ? amountReceived : order.Paid;
+        string paymentLabel = paymentMethod switch
+        {
+            "CASH" => "Tiền mặt",
+            "TRANSFER" => "Chuyển khoản",
+            "DEBT" => "Ghi nợ",
+            _ => paymentMethod
+        };
         _receiptToPrint = new ReceiptSnapshot($"HD-{order.OrderId}", _employee, DateTime.Now,
-            lines, order.Total, cashReceived, cashReceived - order.Total, txtGhiChu.Text.Trim());
+            lines, order.Total, amountPaid, change, order.Debt, customerId, paymentLabel, txtGhiChu.Text.Trim());
         _completedSales.Add(_receiptToPrint);
 
         //Không tự trừ tồn ở client, server phát STOCK_UPDATED sau khi commit đơn.
         _cart.Clear();
         txtKhachDua.Clear();
+        txtCustomerId.Clear();
         txtGhiChu.Clear();
         RefreshCart();
         SetStatus($"Server đã ghi nhận đơn hàng #{order.OrderId}.");
@@ -458,7 +548,15 @@ public partial class POSForm : Form
         graphics.DrawString($"Thời gian: {receipt.CreatedAt:dd/MM/yyyy HH:mm}", regularFont, Brushes.Black, bounds.Left, y);
         y += 22;
         graphics.DrawString($"Nhân viên: {receipt.Employee}", regularFont, Brushes.Black, bounds.Left, y);
-        y += 30;
+        y += 22;
+        graphics.DrawString($"Thanh toán: {receipt.PaymentMethod}", regularFont, Brushes.Black, bounds.Left, y);
+        y += 22;
+        if (receipt.CustomerId is int customerId)
+        {
+            graphics.DrawString($"Mã khách hàng: {customerId}", regularFont, Brushes.Black, bounds.Left, y);
+            y += 22;
+        }
+        y += 8;
 
         float nameWidth = bounds.Width * 0.48f;
         float quantityWidth = bounds.Width * 0.12f;
@@ -502,10 +600,25 @@ public partial class POSForm : Form
         y += 14;
         DrawInvoiceTotal(graphics, boldFont, bounds, y, "Tổng cộng:", receipt.Total, rightAligned);
         y += 24;
-        DrawInvoiceTotal(graphics, regularFont, bounds, y, "Khách đưa:", receipt.Paid, rightAligned);
+        string paidCaption = receipt.PaymentMethod switch
+        {
+            "Tiền mặt" => "Khách đưa:",
+            "Chuyển khoản" => "Đã chuyển:",
+            _ => "Đã trả trước:"
+        };
+        DrawInvoiceTotal(graphics, regularFont, bounds, y, paidCaption, receipt.Paid, rightAligned);
         y += 24;
-        DrawInvoiceTotal(graphics, regularFont, bounds, y, "Tiền thừa:", receipt.Change, rightAligned);
-        y += 30;
+        if (receipt.Debt > 0)
+        {
+            DrawInvoiceTotal(graphics, boldFont, bounds, y, "Còn nợ:", receipt.Debt, rightAligned);
+            y += 24;
+        }
+        else
+        {
+            DrawInvoiceTotal(graphics, regularFont, bounds, y, "Tiền thừa:", receipt.Change, rightAligned);
+            y += 24;
+        }
+        y += 6;
         if (receipt.Note.Length > 0)
         {
             graphics.DrawString($"Ghi chú: {receipt.Note}", regularFont, Brushes.Black,
