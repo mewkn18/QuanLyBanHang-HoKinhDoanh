@@ -13,6 +13,7 @@ namespace Server.Handlers;
 /// </summary>
 public sealed class ImportStockHandler : IMessageHandler
 {
+    public string[]? AllowedRoles => new[] { Roles.ChuHo };
     private sealed record ImportStockRequest(int ProductId, int Quantity, decimal? ImportPrice, string? Note);
 
     public string Type => MessageTypes.ImportStock;
