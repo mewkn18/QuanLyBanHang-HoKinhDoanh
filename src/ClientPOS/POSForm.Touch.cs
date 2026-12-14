@@ -50,15 +50,15 @@ public partial class POSForm
             c.Tag = "no-theme";
             c.BackColor = Color.Transparent;
         }
-        _statusLabel.ForeColor = Color.FromArgb(191, 219, 254);
+        _statusLabel.ForeColor = Color.FromArgb(209, 250, 229);
         _statusLabel.Font = new Font(UiTheme.FontFamily, 10F);
         _statusLabel.AutoEllipsis = true;
         label1.Text = "Thu ngân";
         label1.Font = new Font(UiTheme.FontFamily, 10F);
-        label1.ForeColor = Color.FromArgb(191, 219, 254);
+        label1.ForeColor = Color.FromArgb(209, 250, 229);
         label2.Font = new Font(UiTheme.FontFamily, 13F, FontStyle.Bold);
         label2.ForeColor = Color.White;
-        StyleFlat(btnDangXuat, UiTheme.PrimaryDark, Color.White, 11F, border: Color.FromArgb(147, 197, 253));
+        StyleFlat(btnDangXuat, UiTheme.PrimaryDark, Color.White, 11F, border: Color.FromArgb(167, 243, 208));
 
         // Tên cửa hàng ở góc trái thanh tiêu đề
         var brand = new Label
@@ -171,6 +171,17 @@ public partial class POSForm
         btnThanhToan.Text = "THANH TOÁN";
         StyleFlat(btnXoaGio, Color.FromArgb(254, 242, 242), UiTheme.Danger, 12F, border: Color.FromArgb(254, 202, 202));
         btnXoaGio.Text = "Xóa giỏ";
+
+        // Phím tắt: F2 tìm sản phẩm, F4 / F9 thanh toán, Esc xóa ô tìm.
+        KeyPreview = true;
+        KeyDown += async (_, e) =>
+        {
+            if (e.KeyCode == Keys.F2) { e.Handled = true; txtTimSanPham.Focus(); txtTimSanPham.SelectAll(); }
+            else if (e.KeyCode is Keys.F9 or Keys.F4) { e.Handled = true; await OpenCheckoutAsync(); }
+            else if (e.KeyCode == Keys.Escape && txtTimSanPham.Focused) { e.Handled = true; txtTimSanPham.Clear(); }
+        };
+        txtTimSanPham.PlaceholderText = "Tìm tên sản phẩm hoặc quét mã vạch… (F2)";
+        btnThanhToan.Text = "THANH TOÁN (F9)";
 
         // Máy POS cảm ứng: mở toàn màn hình, bố cục tự co giãn.
         MinimumSize = new Size(1200, 760);

@@ -16,9 +16,9 @@ namespace QLBH.Ui;
 public static class UiTheme
 {
     // Bảng màu
-    public static readonly Color Primary = Color.FromArgb(37, 99, 235);        // xanh dương
-    public static readonly Color PrimaryDark = Color.FromArgb(30, 64, 175);
-    public static readonly Color PrimaryLight = Color.FromArgb(219, 234, 254);
+    public static readonly Color Primary = Color.FromArgb(16, 150, 104);       // xanh lá chủ đạo
+    public static readonly Color PrimaryDark = Color.FromArgb(11, 112, 78);
+    public static readonly Color PrimaryLight = Color.FromArgb(209, 250, 229);
     public static readonly Color Success = Color.FromArgb(22, 163, 74);         // xanh lá
     public static readonly Color SuccessDark = Color.FromArgb(21, 128, 61);
     public static readonly Color Danger = Color.FromArgb(220, 38, 38);          // đỏ
@@ -28,7 +28,7 @@ public static class UiTheme
     public static readonly Color Border = Color.FromArgb(226, 232, 240);
     public static readonly Color Text = Color.FromArgb(15, 23, 42);
     public static readonly Color MutedText = Color.FromArgb(100, 116, 139);
-    public static readonly Color HeaderDark = Color.FromArgb(30, 41, 59);
+    public static readonly Color HeaderDark = Color.FromArgb(37, 42, 55);
 
     public const string FontFamily = "Segoe UI";
 
