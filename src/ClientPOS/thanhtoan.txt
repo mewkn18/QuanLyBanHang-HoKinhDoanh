@@ -4,3 +4,8 @@ bin = 970436
 ten_ngan_hang = Vietcombank
 so_tai_khoan = 0123456789
 chu_tai_khoan = HO KINH DOANH DEMO
+
+# Thong tin in tren hoa don / phieu ket ca
+ten_cua_hang = TẠP HÓA NHÓM 13
+dia_chi = Khu phố 6, P. Linh Trung, TP. Thủ Đức, TP.HCM
+dien_thoai = 0901 000 000

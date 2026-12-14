@@ -18,6 +18,7 @@ public sealed class CheckoutDialog : Form
     public decimal Paid { get; private set; }
     public int? CustomerId => _customer?.Id;
     public string? CustomerName => _customer?.Name;
+    public string? CustomerPhone => _customer?.Phone;
 
     private readonly decimal _total;
     private readonly Func<string, Task<CustomerInfo?>> _findByPhone;
@@ -31,8 +32,9 @@ public sealed class CheckoutDialog : Form
     private string _lookedUpPhone = "";
 
     private readonly Button _btnCash, _btnTransfer, _btnDebt;
-    private readonly Label _phoneBox = new();
-    private readonly Label _amountBox = new();
+    private readonly TextBox _phoneBox = new() { PlaceholderText = "Nhập SĐT khách" };
+    private readonly TextBox _amountBox = new();
+    private bool _syncing;              // đang ghi Text từ code -> bỏ qua TextChanged
     private readonly Label _lblAmountCaption = new();
     private readonly Label _lblCustomer = new();
     private readonly Label _lblChange = new();
@@ -89,12 +91,21 @@ public sealed class CheckoutDialog : Form
         _phoneCaption.Font = new Font(UiTheme.FontFamily, 10F, FontStyle.Bold);
         Controls.Add(_phoneCaption);
         StyleField(_phoneBox, 24, 308, 330);
-        _phoneBox.Click += (_, _) => SetActive(phone: true);
+        _phoneBox.MaxLength = 11;
+        _phoneBox.Enter += (_, _) => { if (!_phoneActive) SetActive(phone: true); };
+        _phoneBox.KeyPress += DigitsOnly;
+        _phoneBox.TextChanged += (_, _) => OnTyped(phone: true);
+        _phoneBox.KeyDown += async (_, e) =>
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            await LookupAsync(force: true);
+        };
         var btnFind = Big("Tìm", 364, 308, 110, 56, UiTheme.Primary, Color.White, 12F);
         btnFind.Click += async (_, _) => await LookupAsync(force: true);
         var btnClearPhone = Big("Khách lẻ", 484, 308, 140, 56, UiTheme.Card, UiTheme.PrimaryDark, 12F);
         _btnClearPhone = btnClearPhone;
-        btnClearPhone.Click += (_, _) => { _phone = ""; _customer = null; _lookedUpPhone = ""; ShowCustomer(""); Refresh2(); };
+        btnClearPhone.Click += (_, _) => { _phone = ""; _customer = null; _lookedUpPhone = ""; ShowCustomer(""); SetActive(phone: false); };
 
         _lblCustomer.SetBounds(26, 370, 600, 28);
         _lblCustomer.AutoEllipsis = true;
@@ -111,7 +122,11 @@ public sealed class CheckoutDialog : Form
         _lblAmountCaption.ForeColor = UiTheme.MutedText;
         _lblAmountCaption.Tag = "no-theme";
         StyleField(_amountBox, 24, 484, 300);
-        _amountBox.Click += (_, _) => SetActive(phone: false);
+        _amountBox.MaxLength = 15;
+        _amountBox.TextAlign = HorizontalAlignment.Right;
+        _amountBox.Enter += (_, _) => { if (_phoneActive) SetActive(phone: false); };
+        _amountBox.KeyPress += DigitsOnly;
+        _amountBox.TextChanged += (_, _) => OnTyped(phone: false);
         _lblChange.SetBounds(336, 484, 290, 56);
         _lblChange.AutoEllipsis = true;
         _lblChange.Font = new Font(UiTheme.FontFamily, 15F, FontStyle.Bold);
@@ -159,7 +174,7 @@ public sealed class CheckoutDialog : Form
         // Bàn phím vật lý vẫn dùng được (nếu máy có).
         KeyPress += (_, e) =>
         {
-            if (_txtNewName.Focused) return;
+            if (_txtNewName.Focused || _phoneBox.Focused || _amountBox.Focused) return;   // ô nhập tự xử lý
             if (char.IsDigit(e.KeyChar)) { Press(e.KeyChar.ToString()); e.Handled = true; }
             else if (e.KeyChar == '\b') { Press("⌫"); e.Handled = true; }
         };
@@ -167,6 +182,40 @@ public sealed class CheckoutDialog : Form
         SetMethod("CASH");
         ShowCustomer("");
         SetActive(phone: false);
+        // Mở lên là con trỏ nằm sẵn ở ô số điện thoại: gõ (bàn phím thật hoặc bàn phím số trên màn hình) là vào ngay.
+        Shown += (_, _) => SetActive(phone: true);
+    }
+
+    private static void DigitsOnly(object? sender, KeyPressEventArgs e)
+    {
+        if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true;
+    }
+
+    /// <summary>Người dùng gõ trực tiếp vào ô: đồng bộ chuỗi số rồi xử lý như bấm bàn phím số.</summary>
+    private void OnTyped(bool phone)
+    {
+        if (_syncing) return;
+        string digits = new((phone ? _phoneBox : _amountBox).Text.Where(char.IsDigit).ToArray());
+        if (phone)
+        {
+            _phoneActive = true;
+            _phone = digits.Length > 11 ? digits[..11] : digits;
+            AfterPhoneChanged();
+        }
+        else
+        {
+            _phoneActive = false;
+            _amount = digits.TrimStart('0');
+            if (_amount.Length > 12) _amount = _amount[..12];
+        }
+        Refresh2();
+    }
+
+    private void AfterPhoneChanged()
+    {
+        if (_phone != _lookedUpPhone && _customer != null) { _customer = null; ShowCustomer(""); }
+        if (_phone.Length >= 10 && _phone != _lookedUpPhone) _ = LookupAsync(force: false);
+        else if (_phone.Length < 10 && _customer == null) ShowCustomer(_phone.Length == 0 ? "" : "Nhập đủ 10 số để tìm khách");
     }
 
     // ---------- Tạo control ----------
@@ -201,16 +250,12 @@ public sealed class CheckoutDialog : Form
 
     private Button Toggle(string text, int x, int y) => Big(text, x, y, 192, 76, UiTheme.Card, Ink, 14F);
 
-    private static void StyleField(Label box, int x, int y, int w)
+    private static void StyleField(TextBox box, int x, int y, int w)
     {
-        box.SetBounds(x, y, w, 56);
-        box.AutoSize = false;
+        box.Font = new Font(UiTheme.FontFamily, 22F, FontStyle.Bold);
+        box.SetBounds(x, y + 4, w, 50);
         box.BackColor = UiTheme.Card;
         box.BorderStyle = BorderStyle.FixedSingle;
-        box.TextAlign = ContentAlignment.MiddleLeft;
-        box.Padding = new Padding(10, 0, 0, 0);
-        box.Font = new Font(UiTheme.FontFamily, 20F, FontStyle.Bold);
-        box.Cursor = Cursors.Hand;
         box.Tag = "no-theme";
     }
 
@@ -251,6 +296,12 @@ public sealed class CheckoutDialog : Form
     {
         _phoneActive = phone;
         Refresh2();
+        TextBox box = phone ? _phoneBox : _amountBox;
+        if (box.Enabled && !box.Focused && Visible)
+        {
+            box.Focus();
+            box.SelectionStart = box.Text.Length;
+        }
     }
 
     private void Press(string key)
@@ -268,13 +319,15 @@ public sealed class CheckoutDialog : Form
             else target += key;
         }
 
-        if (_phoneActive)
-        {
-            if (_phone != _lookedUpPhone && _customer != null) { _customer = null; ShowCustomer(""); }
-            if (_phone.Length >= 10 && _phone != _lookedUpPhone) _ = LookupAsync(force: false);
-            else if (_phone.Length < 10) ShowCustomer("");
-        }
+        if (_phoneActive) AfterPhoneChanged();
         Refresh2();
+    }
+
+    private static void SetBoxText(TextBox box, string text)
+    {
+        if (box.Text == text) return;
+        box.Text = text;
+        box.SelectionStart = text.Length;
     }
 
     private decimal AmountValue() =>
@@ -282,10 +335,11 @@ public sealed class CheckoutDialog : Form
 
     private void Refresh2()
     {
-        _phoneBox.Text = _phone.Length == 0 ? "Chạm để nhập" : FormatPhone(_phone);
-        _phoneBox.Font = new Font(UiTheme.FontFamily, _phone.Length == 0 ? 14F : 20F, FontStyle.Bold);
-        _phoneBox.ForeColor = _phone.Length == 0 ? UiTheme.MutedText : Ink;
-        _amountBox.Text = _amount.Length == 0 ? "0 đ" : Money(AmountValue());
+        _syncing = true;
+        SetBoxText(_phoneBox, _phone);
+        SetBoxText(_amountBox, _amount.Length == 0 ? "" : AmountValue().ToString("N0", _vi));
+        _syncing = false;
+        _phoneBox.ForeColor = Ink;
         _amountBox.ForeColor = Ink;
 
         _phoneBox.BackColor = _phoneActive ? UiTheme.PrimaryLight : UiTheme.Card;

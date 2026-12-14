@@ -113,6 +113,7 @@ public partial class POSForm : Form
         }
 
         SetupTouchPos();   // POSForm.Touch.cs: chế độ máy quét + màn hình cảm ứng
+        SetupPrinting();   // POSForm.Print.cs: hóa đơn khổ 80mm + nút Kết ca
         UpdatePaymentControls();
         ShowProducts();
         RefreshCart();
@@ -519,8 +520,8 @@ public partial class POSForm : Form
         using var preview = new PrintPreviewDialog
         {
             Document = _invoiceDocument,
-            Width = 1000,
-            Height = 750,
+            Width = 520,
+            Height = 860,
             Text = $"Hóa đơn #{order.OrderId} - đã xác nhận từ server"
         };
         preview.ShowDialog(this);

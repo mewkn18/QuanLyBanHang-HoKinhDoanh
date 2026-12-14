@@ -244,7 +244,8 @@ public partial class POSForm
         // Thanh tiêu đề
         panel1.SetBounds(0, 0, W, TopH);
         btnDangXuat.SetBounds(W - M - 130, 12, 130, 40);
-        label2.Location = new Point(btnDangXuat.Left - 24 - label2.PreferredWidth, 19);
+        _btnShift.SetBounds(btnDangXuat.Left - 12 - 120, 12, 120, 40);
+        label2.Location = new Point(_btnShift.Left - 24 - label2.PreferredWidth, 19);
         label1.Location = new Point(label2.Left - 8 - label1.PreferredWidth, 23);
         Control? brandLbl = panel1.Controls["brand"];
         int sx = (brandLbl?.Right ?? M + 200) + 24;
@@ -570,6 +571,8 @@ public partial class POSForm
         if (choice != null) cboPaymentMethod.SelectedItem = choice;
         txtKhachDua.Text = dlg.Paid.ToString("0", CultureInfo.InvariantCulture);
         txtCustomerId.Text = dlg.CustomerId?.ToString(CultureInfo.InvariantCulture) ?? "";
+        _lastCustomerName = dlg.CustomerName;     // in lên hóa đơn 80mm
+        _lastCustomerPhone = dlg.CustomerPhone;
 
         await CompleteSaleAsync();
         FocusScan();

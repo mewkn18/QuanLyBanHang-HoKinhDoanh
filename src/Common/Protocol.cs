@@ -23,6 +23,14 @@ public static class MessageTypes
     public const string GetLoginLog = "GET_LOGIN_LOG";
     public const string LoginLog = "LOGIN_LOG";
 
+    // Kết ca giữa ngày / cuối ngày
+    public const string GetShiftSummary = "GET_SHIFT_SUMMARY";
+    public const string ShiftSummary = "SHIFT_SUMMARY";
+    public const string CloseShift = "CLOSE_SHIFT";
+    public const string ShiftClosed = "SHIFT_CLOSED";
+    public const string GetShifts = "GET_SHIFTS";
+    public const string ShiftList = "SHIFT_LIST";
+
     // F1
     public const string Login = "LOGIN";
     public const string LoginOk = "LOGIN_OK";

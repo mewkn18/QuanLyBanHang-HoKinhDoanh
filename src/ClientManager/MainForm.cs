@@ -133,6 +133,7 @@ public class MainForm : Form
         Item("debts", "wallet", "Khách hàng & Công nợ");
         Section("BÁO CÁO");
         Item("report", "chart", "Báo cáo doanh thu");
+        Item("shifts", "clock", "Lịch sử kết ca");
         Section("HỆ THỐNG");
         Item("staff", "users", "Nhân viên");
         Item("sessions", "monitor", "Máy đang kết nối");
@@ -251,6 +252,7 @@ public class MainForm : Form
                 "imports" => new ImportsPage(),
                 "sessions" => new SessionsPage(),
                 "loginlog" => new LoginLogPage(),
+                "shifts" => new ShiftsPage(),
                 _ => new DashboardPage(),
             };
             page.Dock = DockStyle.Fill;
@@ -272,6 +274,7 @@ public class MainForm : Form
             "imports" => "Lịch sử nhập hàng",
             "sessions" => "Máy đang kết nối",
             "loginlog" => "Nhật ký đăng nhập",
+            "shifts" => "Lịch sử kết ca",
             "debts" => "Khách hàng & Công nợ",
             "staff" => "Nhân viên",
             "report" => "Báo cáo doanh thu",
@@ -706,6 +709,10 @@ public static class Icons
 
         switch (name)
         {
+            case "clock":
+                g.DrawEllipse(pen, x + w * 0.08f, y + h * 0.08f, w * 0.84f, h * 0.84f);
+                g.DrawLines(pen, new[] { P(0.5f, 0.26f), P(0.5f, 0.5f), P(0.68f, 0.62f) });
+                break;
             case "home":
                 g.DrawLines(pen, new[] { P(0.08f, 0.48f), P(0.5f, 0.1f), P(0.92f, 0.48f) });
                 g.DrawLines(pen, new[] { P(0.2f, 0.38f), P(0.2f, 0.9f), P(0.8f, 0.9f), P(0.8f, 0.38f) });

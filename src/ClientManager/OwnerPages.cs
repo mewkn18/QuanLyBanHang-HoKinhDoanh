@@ -320,3 +320,45 @@ public sealed class LoginLogPage : ListPage
         Summary.ForeColor = fails > 0 ? UiTheme.Danger : UiTheme.MutedText;
     }
 }
+
+/// <summary>Lịch sử kết ca giữa ngày / cuối ngày của các thu ngân (GET_SHIFTS).</summary>
+public sealed class ShiftsPage : ListPage
+{
+    private sealed record Row(int ShiftId, string Type, DateTime From, DateTime To, string Cashier, int OrderCount,
+        decimal Revenue, decimal Cash, decimal Transfer, decimal Debt, decimal OpeningCash, decimal ExpectedCash,
+        decimal CountedCash, decimal Difference, string? Note);
+    private sealed record ListDto(List<Row>? Items);
+    private readonly DataGridView _grid = NewGrid(("Ca", 8, false), ("Loại", 14, false), ("Thu ngân", 18, false), ("Thời gian ca", 24, false),
+        ("Số đơn", 9, true), ("Doanh thu", 15, true), ("Tiền mặt", 15, true), ("Chuyển khoản", 15, true), ("Ghi nợ", 13, true),
+        ("Két dự kiến", 15, true), ("Két thực tế", 15, true), ("Chênh lệch", 14, true), ("Ghi chú", 18, false));
+
+    public ShiftsPage()
+    {
+        var wrap = new Panel { Dock = DockStyle.Fill, Tag = "no-theme" };
+        wrap.Controls.Add(CardWith("Báo cáo kết ca (giữa ngày / cuối ngày) do thu ngân chốt trên máy bán hàng", _grid, new Padding(0)));
+        Controls.Add(wrap);
+        Controls.Add(Toolbar);
+    }
+
+    protected override async Task LoadAsync()
+    {
+        Message resp = await AppSession.Client.SendRequestAsync(MessageTypes.GetShifts, Range());
+        if (IsError(resp, this)) return;
+        var rows = resp.GetData<ListDto>()?.Items ?? new List<Row>();
+        _grid.Rows.Clear();
+        foreach (var r in rows)
+        {
+            int i = _grid.Rows.Add($"#{r.ShiftId}", r.Type == "END" ? "Cuối ngày" : "Giữa ngày", r.Cashier,
+                $"{r.From:dd/MM HH:mm} → {r.To:HH:mm}", r.OrderCount, Money(r.Revenue), Money(r.Cash), Money(r.Transfer),
+                Money(r.Debt), Money(r.ExpectedCash), Money(r.CountedCash),
+                r.Difference == 0 ? "Khớp" : (r.Difference > 0 ? "+" : "") + Money(r.Difference), r.Note ?? "");
+            var cell = _grid.Rows[i].Cells[11];
+            cell.Style.ForeColor = r.Difference == 0 ? UiTheme.Success : r.Difference > 0 ? UiTheme.Warning : UiTheme.Danger;
+            cell.Style.Font = new Font(UiTheme.FontFamily, 10F, FontStyle.Bold);
+        }
+        decimal lech = rows.Sum(r => r.Difference);
+        Summary.Text = $"{rows.Count} lần kết ca  ·  Doanh thu {Money(rows.Sum(r => r.Revenue))}  ·  Tiền mặt {Money(rows.Sum(r => r.Cash))}" +
+                       $"  ·  Chuyển khoản {Money(rows.Sum(r => r.Transfer))}" + (lech != 0 ? $"  ·  Tổng chênh lệch {Money(lech)}" : "");
+        Summary.ForeColor = rows.Any(r => r.Difference < 0) ? UiTheme.Danger : UiTheme.MutedText;
+    }
+}

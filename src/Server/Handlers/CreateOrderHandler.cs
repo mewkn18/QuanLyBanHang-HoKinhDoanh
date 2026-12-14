@@ -75,7 +75,8 @@ public sealed class CreateOrderHandler : IMessageHandler
 
             // 2. Lưu hóa đơn.
             await using (var ins = new SqlCommand(
-                "INSERT dbo.HoaDon(MaNV, MaKH, TongTien, DaTra) OUTPUT INSERTED.MaHD VALUES (@nv, @kh, @tong, @tra)", conn, tx)
+                "INSERT dbo.HoaDon(MaNV, MaKH, TongTien, DaTra, PhuongThuc) OUTPUT INSERTED.MaHD VALUES (@nv, @kh, @tong, @tra, @pt)", conn, tx)
+                .With("@pt", SqlDbType.VarChar, method, 10)
                 .With("@nv", SqlDbType.Int, session.UserId)
                 .With("@kh", SqlDbType.Int, req.CustomerId)
                 .With("@tong", SqlDbType.Decimal, total)
