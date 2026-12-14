@@ -43,7 +43,7 @@ public class MainForm : Form
     {
         Text = "Quản lý bán hàng - Chủ hộ";
         ClientSize = new Size(1366, 800);
-        MinimumSize = new Size(1150, 700);
+        MinimumSize = new Size(1000, 600);
         StartPosition = FormStartPosition.CenterScreen;
         WindowState = FormWindowState.Maximized;
         BackColor = UiTheme.Surface;
@@ -600,20 +600,30 @@ public sealed class RevenueChart : Control
             g.DrawString(Days[i], dayFont, dayBrush, new RectangleF(x - 40, plot.Bottom + 6, 80, 20), centerFmt);
         }
 
-        using (var path = new GraphicsPath())
+        // Chỉ vẽ tới hôm nay (các ngày sau chưa có số liệu), nối bằng đường thẳng để không vẽ lõm dưới 0.
+        int last = _todayIndex is >= 0 and < 7 ? _todayIndex : 6;
+        var shown = pts.Take(last + 1).ToArray();
+        if (shown.Length >= 2)
         {
-            path.AddCurve(pts, 0.35f);
-            path.AddLine(pts[6].X, pts[6].Y, pts[6].X, plot.Bottom);
-            path.AddLine(pts[6].X, plot.Bottom, pts[0].X, plot.Bottom);
-            path.CloseFigure();
-            using var fill = new LinearGradientBrush(plot, Color.FromArgb(110, UiTheme.Primary), Color.FromArgb(10, UiTheme.Primary), LinearGradientMode.Vertical);
-            g.FillPath(fill, path);
+            using (var path = new GraphicsPath())
+            {
+                path.AddLines(shown);
+                path.AddLine(shown[^1].X, shown[^1].Y, shown[^1].X, plot.Bottom);
+                path.AddLine(shown[^1].X, plot.Bottom, shown[0].X, plot.Bottom);
+                path.CloseFigure();
+                using var fill = new LinearGradientBrush(plot, Color.FromArgb(110, UiTheme.Primary), Color.FromArgb(10, UiTheme.Primary), LinearGradientMode.Vertical);
+                g.FillPath(fill, path);
+            }
+            using var linePen = new Pen(UiTheme.Primary, 2.5f);
+            g.DrawLines(linePen, shown);
         }
-        using var linePen = new Pen(UiTheme.Primary, 2.5f);
-        g.DrawCurve(linePen, pts, 0.35f);
         using var dot = new SolidBrush(UiTheme.Primary);
-        for (int i = 0; i < 7; i++)
-            if (_values[i] > 0) g.FillEllipse(dot, pts[i].X - 4, pts[i].Y - 4, 8, 8);
+        using var ring = new SolidBrush(UiTheme.Card);
+        foreach (PointF p in shown)
+        {
+            g.FillEllipse(dot, p.X - 5, p.Y - 5, 10, 10);
+            g.FillEllipse(ring, p.X - 2, p.Y - 2, 4, 4);
+        }
     }
 
     private static decimal NiceStep(decimal raw)

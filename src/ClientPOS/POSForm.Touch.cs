@@ -67,7 +67,7 @@ public partial class POSForm
             ForeColor = Color.White, Font = new Font(UiTheme.FontFamily, 15F, FontStyle.Bold), Location = new Point(M, 17),
         };
         panel1.Controls.Add(brand);
-        _statusLabel.Location = new Point(M + 200, 22);
+        brand.Name = "brand";
 
         // ---------- Cột trái (panel2): ô tìm / quét + lưới thẻ ----------
         label3.Visible = false;
@@ -184,7 +184,7 @@ public partial class POSForm
         btnThanhToan.Text = "THANH TOÁN (F9)";
 
         // Máy POS cảm ứng: mở toàn màn hình, bố cục tự co giãn.
-        MinimumSize = new Size(1200, 760);
+        MinimumSize = new Size(1000, 600);
         BackColor = UiTheme.Surface;
         Load += (_, _) => { WindowState = FormWindowState.Maximized; ApplyLayout(); };
         Resize += (_, _) => ApplyLayout();
@@ -246,7 +246,10 @@ public partial class POSForm
         btnDangXuat.SetBounds(W - M - 130, 12, 130, 40);
         label2.Location = new Point(btnDangXuat.Left - 24 - label2.PreferredWidth, 19);
         label1.Location = new Point(label2.Left - 8 - label1.PreferredWidth, 23);
-        _statusLabel.Size = new Size(Math.Max(100, label1.Left - _statusLabel.Left - 24), 22);
+        Control? brandLbl = panel1.Controls["brand"];
+        int sx = (brandLbl?.Right ?? M + 200) + 24;
+        _statusLabel.Location = new Point(sx, 23);
+        _statusLabel.Size = new Size(Math.Max(100, label1.Left - sx - 24), 22);
 
         int y0 = TopH + M;
         int h = H - TopH - 2 * M;
