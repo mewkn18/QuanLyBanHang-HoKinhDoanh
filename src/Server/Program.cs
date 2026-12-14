@@ -10,6 +10,8 @@ var sessions = new SessionManager();
 var ctx = new ServerContext { Sessions = sessions };
 var dispatcher = new MessageDispatcher(ctx);
 
+await Server.Data.SchemaUpgrade.RunAsync();   // tự thêm cột PhuongThuc + bảng KetCa nếu CSDL còn bản cũ
+
 var listener = new TcpListener(IPAddress.Any, port);
 listener.Start();
 Console.WriteLine($"Server đang lắng nghe tại port {port}. Nhấn Ctrl+C để dừng.");
