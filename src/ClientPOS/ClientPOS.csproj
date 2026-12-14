@@ -12,10 +12,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Common\Common.csproj" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="server.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="thanhtoan.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="images\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\Shared\UiTheme.cs" Link="Shared\UiTheme.cs" />
   </ItemGroup>

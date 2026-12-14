@@ -40,6 +40,8 @@ public sealed class CheckoutDialog : Form
     private readonly Button _btnAddCustomer;
     private readonly Panel _quickRow = new();
     private readonly Button _btnConfirm;
+    private readonly Label _phoneCaption = new();
+    private readonly Button _btnClearPhone;
 
     private static readonly Color Ink = UiTheme.Text;
 
@@ -81,12 +83,17 @@ public sealed class CheckoutDialog : Form
         _btnDebt.Click += (_, _) => SetMethod("DEBT");
 
         // ----- Khách hàng -----
-        Controls.Add(Caption("SỐ ĐIỆN THOẠI KHÁCH (không bắt buộc)", 26, 282));
+        _phoneCaption.AutoSize = true;
+        _phoneCaption.Location = new Point(26, 282);
+        _phoneCaption.Tag = "no-theme";
+        _phoneCaption.Font = new Font(UiTheme.FontFamily, 10F, FontStyle.Bold);
+        Controls.Add(_phoneCaption);
         StyleField(_phoneBox, 24, 308, 330);
         _phoneBox.Click += (_, _) => SetActive(phone: true);
         var btnFind = Big("Tìm", 364, 308, 110, 56, UiTheme.Primary, Color.White, 12F);
         btnFind.Click += async (_, _) => await LookupAsync(force: true);
         var btnClearPhone = Big("Khách lẻ", 484, 308, 140, 56, UiTheme.Card, UiTheme.PrimaryDark, 12F);
+        _btnClearPhone = btnClearPhone;
         btnClearPhone.Click += (_, _) => { _phone = ""; _customer = null; _lookedUpPhone = ""; ShowCustomer(""); Refresh2(); };
 
         _lblCustomer.SetBounds(26, 370, 600, 28);
@@ -229,6 +236,12 @@ public sealed class CheckoutDialog : Form
             _ => "TIỀN KHÁCH ĐƯA",
         };
         _quickRow.Visible = method == "CASH";
+        // Ghi nợ: bắt buộc số điện thoại khách -> đổi nhãn, ẩn "Khách lẻ", chuyển bàn phím sang ô SĐT.
+        bool debt = method == "DEBT";
+        _phoneCaption.Text = debt ? "SỐ ĐIỆN THOẠI KHÁCH (bắt buộc khi ghi nợ)" : "SỐ ĐIỆN THOẠI KHÁCH (không bắt buộc)";
+        _phoneCaption.ForeColor = debt ? UiTheme.Danger : UiTheme.MutedText;
+        _btnClearPhone.Visible = !debt;
+        if (debt && _customer == null) _phoneActive = true;
         _amountBox.Enabled = method != "TRANSFER";
         if (method == "TRANSFER" && !_phoneActive) SetActive(phone: false);
         Refresh2();
@@ -378,7 +391,9 @@ public sealed class CheckoutDialog : Form
         string? error = Method switch
         {
             "CASH" when paid < _total => $"Khách đưa chưa đủ. Còn thiếu {Money(_total - paid)}.",
-            "DEBT" when _customer == null => "Ghi nợ phải có khách hàng. Nhập số điện thoại khách.",
+            "DEBT" when _customer == null => _phone.Length == 0
+                ? "Ghi nợ bắt buộc nhập số điện thoại khách."
+                : "Chưa có khách với số này. Nhập tên rồi bấm \"Lưu khách mới\" trước khi ghi nợ.",
             "DEBT" when paid > _total => "Tiền trả trước không được lớn hơn tổng đơn.",
             _ => null,
         };
@@ -386,6 +401,13 @@ public sealed class CheckoutDialog : Form
         {
             MessageBox.Show(this, error, "Chưa thể thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
+        }
+
+        // Chuyển khoản: hiện mã VietQR + đếm ngược, thu ngân xác nhận đã nhận tiền mới hoàn tất.
+        if (Method == "TRANSFER")
+        {
+            using var qr = new QrPaymentDialog(_total);
+            if (qr.ShowDialog(this) != DialogResult.OK) return;
         }
 
         Paid = paid;
