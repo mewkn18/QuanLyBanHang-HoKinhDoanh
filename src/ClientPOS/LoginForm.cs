@@ -7,9 +7,10 @@ namespace ClientPOS;
 
 public partial class LoginForm : Form
 {
-    //Địa chỉ server POS kết nối tới, cổng mặc định được khai báo dùng chung trong Common.
-    private const string ServerHost = "127.0.0.1";
-    private const int ServerPort = Protocol.DefaultPort;
+    //Địa chỉ server POS kết nối tới: đọc từ server.txt cạnh file .exe (mặc định 127.0.0.1:5000).
+    private static readonly (string Host, int Port, string Source) ServerInfo = ServerAddress.Load();
+    private static readonly string ServerHost = ServerInfo.Host;
+    private static readonly int ServerPort = ServerInfo.Port;
 
     //Chỉ ghi nhớ tên đăng nhập trên máy này, không lưu mật khẩu.
     private readonly string _usernameFile = Path.Combine(Application.LocalUserAppDataPath, "username.txt");
@@ -24,7 +25,7 @@ public partial class LoginForm : Form
         AcceptButton = btnDangNhap;
         Text = "Đăng nhập - Quản lý bán hàng";
         chbGhiNhoMatKhau.Text = "Ghi nhớ tên đăng nhập";
-        label5.Text = "Server: 127.0.0.1:5000";
+        label5.Text = $"Server: {ServerHost}:{ServerPort}";
         txtMatKhau.UseSystemPasswordChar = true;
 
         //Hiện mật khẩu khi giữ icon mắt, che lại khi nhả chuột hoặc nhả nút.
@@ -92,7 +93,8 @@ public partial class LoginForm : Form
                 throw new InvalidDataException("Phản hồi đăng nhập thiếu token.");
             if (data.Role != Roles.ThuNgan)
             {
-                string reason = $"Tài khoản có vai trò '{data.Role}', không có quyền sử dụng POS.";
+                string roleName = data.Role == Roles.ChuHo ? "Chủ hộ" : data.Role ?? "không xác định";
+                string reason = $"Tài khoản {roleName} không dùng được máy bán hàng. Hãy mở Client Quản lý.";
                 label5.Text = reason;
                 MessageBox.Show(reason, "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

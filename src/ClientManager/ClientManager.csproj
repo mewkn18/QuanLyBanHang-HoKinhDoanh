@@ -13,4 +13,9 @@
     <ProjectReference Include="..\Common\Common.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="server.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\Shared\UiTheme.cs" Link="Shared\UiTheme.cs" />
+  </ItemGroup>
+
 </Project>

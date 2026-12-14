@@ -13,6 +13,18 @@ var dispatcher = new MessageDispatcher(ctx);
 var listener = new TcpListener(IPAddress.Any, port);
 listener.Start();
 Console.WriteLine($"Server đang lắng nghe tại port {port}. Nhấn Ctrl+C để dừng.");
+// In các địa chỉ IPv4 trong LAN để ghi vào server.txt trên máy POS / máy quản lý khác.
+try
+{
+    var lanIps = Dns.GetHostAddresses(Dns.GetHostName())
+        .Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
+        .Select(a => $"{a}:{port}")
+        .ToList();
+    Console.WriteLine(lanIps.Count > 0
+        ? "Máy khác trong LAN ghi vào server.txt một trong các địa chỉ: " + string.Join("  |  ", lanIps)
+        : "Không tìm thấy địa chỉ LAN (máy chưa kết nối mạng?). Client trên máy này dùng 127.0.0.1.");
+}
+catch { /* không lấy được IP thì bỏ qua, server vẫn chạy */ }
 
 while (true)
 {

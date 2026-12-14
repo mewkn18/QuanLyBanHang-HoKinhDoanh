@@ -83,14 +83,14 @@ public partial class POSForm : Form
         btnXoaSanPham.Click += (_, _) => RemoveSelectedCartProduct();
         btnXoaGio.Click += (_, _) => ClearCart();
         btnDangXuat.Click += async (_, _) => await LogoutAsync();
-        btnThanhToan.Click += async (_, _) => await CompleteSaleAsync();
+        btnThanhToan.Click += async (_, _) => await OpenCheckoutAsync();   // POSForm.Touch.cs: màn hình thanh toán cảm ứng
         txtTimSanPham.TextChanged += (_, _) => ShowProducts();
         txtTimSanPham.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
-                AddSelectedProduct();
+                HandleScanEnter();   // POSForm.Touch.cs: quét mã vạch -> vào giỏ, hiện tên món vừa quét
             }
         };
         txtKhachDua.TextChanged += (_, _) => UpdateChange();
@@ -112,6 +112,7 @@ public partial class POSForm : Form
             Shown += async (_, _) => await LoadProductsAsync();
         }
 
+        SetupTouchPos();   // POSForm.Touch.cs: chế độ máy quét + màn hình cảm ứng
         UpdatePaymentControls();
         ShowProducts();
         RefreshCart();
@@ -361,6 +362,12 @@ public partial class POSForm : Form
             }
 
             customerId = parsedCustomerId;
+        }
+        else if (int.TryParse(txtCustomerId.Text, NumberStyles.None, CultureInfo.InvariantCulture, out int optionalCustomerId) &&
+                 optionalCustomerId > 0)
+        {
+            // Tiền mặt / chuyển khoản: khách có nhập SĐT thì vẫn gắn đơn cho khách đó.
+            customerId = optionalCustomerId;
         }
 
         decimal paid;

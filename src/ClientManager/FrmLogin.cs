@@ -69,8 +69,7 @@ namespace ClientManager
                 LoggedInUsername = username;
                 LoggedInRole = result.Role;
 
-                MessageBox.Show($"Đăng nhập thành công! Xin chào {username} ({result.Role}).",
-                    "Q1 - Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                // Bỏ hộp thoại "Đăng nhập thành công" để vào thẳng màn hình chính (dashboard đã chào tên người dùng).
 
                 this.DialogResult = DialogResult.OK;
                 this.Close();
@@ -141,6 +140,11 @@ namespace ClientManager
 
             AppSession.Username = user;
             AppSession.Role = role;
+            if (resp.Data is { ValueKind: System.Text.Json.JsonValueKind.Object } d2 &&
+                d2.TryGetProperty("fullName", out var fn) && fn.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                AppSession.FullName = fn.GetString() ?? string.Empty;
+            }
             return (true, role, string.Empty);
         }
     }
