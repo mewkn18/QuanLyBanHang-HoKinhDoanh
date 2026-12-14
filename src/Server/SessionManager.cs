@@ -10,6 +10,9 @@ public sealed class SessionManager
 
     public int Count => _sessions.Count;
 
+    /// <summary>Danh sách phiên hiện tại (bản chụp), dùng cho GET_SESSIONS.</summary>
+    public IReadOnlyList<ClientSession> All => _sessions.Values.ToList();
+
     public void Add(ClientSession s) => _sessions[s.Id] = s;
     public void Remove(ClientSession s) => _sessions.TryRemove(s.Id, out _);
 

@@ -28,14 +28,13 @@ public class MainForm : Form
     public static readonly Color SidebarText = Color.FromArgb(203, 213, 225);
     public static readonly Color SidebarMuted = Color.FromArgb(120, 130, 150);
 
-    private readonly Panel _sidebar = new() { Dock = DockStyle.Left, Width = 250, BackColor = Sidebar, Tag = "no-theme" };
+    private readonly Panel _sidebar = new() { Dock = DockStyle.Left, Width = 256, BackColor = Sidebar, Tag = "no-theme" };
     private readonly Panel _header = new() { Dock = DockStyle.Top, Height = 64, BackColor = UiTheme.Primary, Tag = "no-theme" };
     private readonly Panel _content = new() { Dock = DockStyle.Fill, BackColor = UiTheme.Surface, Padding = new Padding(24), Tag = "no-theme" };
     private readonly Label _pageTitle = new() { AutoSize = true, Tag = "no-theme" };
     private readonly Label _lblConn = new() { AutoSize = true, Tag = "no-theme" };
     private readonly System.Windows.Forms.Timer _connTimer = new() { Interval = 2000 };
 
-    private readonly List<(Panel Item, string Key)> _menuItems = new();
     private readonly Dictionary<string, Control> _pages = new();
     private string _currentKey = "";
 
@@ -79,113 +78,90 @@ public class MainForm : Form
 
     // ---------------- Menu trái ----------------
 
+    private readonly List<NavItem> _nav = new();
+
     private void BuildSidebar()
     {
-        var logo = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Sidebar, Tag = "no-theme" };
-        var badge = new Label
-        {
-            Text = "QL", AutoSize = false, Size = new Size(42, 42), Location = new Point(22, 18), Tag = "no-theme",
-            TextAlign = ContentAlignment.MiddleCenter, BackColor = UiTheme.Primary, ForeColor = Color.White,
-            Font = new Font(UiTheme.FontFamily, 13F, FontStyle.Bold),
-        };
-        var name = new Label
-        {
-            Text = "Hộ Kinh Doanh", AutoSize = true, Location = new Point(74, 17), Tag = "no-theme",
-            ForeColor = Color.White, Font = new Font(UiTheme.FontFamily, 13F, FontStyle.Bold),
-        };
-        var sub = new Label
-        {
-            Text = "Quản lý bán hàng", AutoSize = true, Location = new Point(75, 41), Tag = "no-theme",
-            ForeColor = SidebarMuted, Font = new Font(UiTheme.FontFamily, 9F),
-        };
-        logo.Controls.AddRange(new Control[] { badge, name, sub });
+        var logo = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Sidebar, Tag = "no-theme" };
         logo.Paint += (_, e) =>
         {
-            using var pen = new Pen(Color.FromArgb(55, 62, 80));
-            e.Graphics.DrawLine(pen, 20, logo.Height - 1, logo.Width - 20, logo.Height - 1);
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var path = NavItem.Round(new RectangleF(22, 19, 42, 42), 10))
+            using (var b = new LinearGradientBrush(new Rectangle(22, 19, 42, 42), UiTheme.Primary, Color.FromArgb(52, 211, 153), 45f))
+                g.FillPath(b, path);
+            using (var pen = new Pen(Color.White, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                Icons.Draw(g, "shop", new RectangleF(31, 28, 24, 24), pen);
+            using var fName = new Font(UiTheme.FontFamily, 12.5F, FontStyle.Bold);
+            using var fSub = new Font(UiTheme.FontFamily, 8.5F);
+            using var white = new SolidBrush(Color.White);
+            using var muted = new SolidBrush(SidebarMuted);
+            g.DrawString("Hộ Kinh Doanh", fName, white, 74, 19);
+            g.DrawString("Quản lý bán hàng", fSub, muted, 76, 43);
+            using var line = new Pen(Color.FromArgb(55, 62, 80));
+            g.DrawLine(line, 18, logo.Height - 1, logo.Width - 18, logo.Height - 1);
         };
 
         var list = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true,
-            BackColor = Sidebar, Padding = new Padding(12, 12, 12, 12), Tag = "no-theme",
+            BackColor = Sidebar, Padding = new Padding(12, 10, 0, 12), Tag = "no-theme",
         };
 
         void Section(string title) => list.Controls.Add(new Label
         {
-            Text = title, AutoSize = false, Size = new Size(220, 34), TextAlign = ContentAlignment.BottomLeft,
-            Padding = new Padding(10, 0, 0, 4), ForeColor = SidebarMuted, Tag = "no-theme",
-            Font = new Font(UiTheme.FontFamily, 8.5F, FontStyle.Bold),
+            Text = title, AutoSize = false, Size = new Size(222, 32), TextAlign = ContentAlignment.BottomLeft, UseMnemonic = false,
+            Padding = new Padding(12, 0, 0, 5), ForeColor = SidebarMuted, Tag = "no-theme",
+            Font = new Font(UiTheme.FontFamily, 8F, FontStyle.Bold),
         });
+        void Item(string key, string icon, string text)
+        {
+            var n = new NavItem(key, icon, text);
+            n.Click += (_, _) => Navigate(key);
+            _nav.Add(n);
+            list.Controls.Add(n);
+        }
 
-        list.Controls.Add(MenuItem("home", "⌂", "Trang chủ"));
-        Section("BÁN HÀNG & KHO");
-        list.Controls.Add(MenuItem("products", "▦", "Sản phẩm"));
-        list.Controls.Add(MenuItem("inventory", "⇩", "Nhập hàng / Kho"));
+        Item("home", "home", "Trang chủ");
+        Section("BÁN HÀNG");
+        Item("orders", "receipt", "Đơn bán hàng");
+        Section("HÀNG HÓA & KHO");
+        Item("products", "box", "Sản phẩm");
+        Item("inventory", "import", "Nhập hàng / Tồn kho");
+        Item("imports", "clipboard", "Lịch sử nhập hàng");
         Section("KHÁCH HÀNG");
-        list.Controls.Add(MenuItem("debts", "₫", "Khách hàng & Công nợ"));
-        Section("QUẢN TRỊ");
-        list.Controls.Add(MenuItem("staff", "☺", "Nhân viên"));
-        list.Controls.Add(MenuItem("report", "▤", "Báo cáo doanh thu"));
+        Item("debts", "wallet", "Khách hàng & Công nợ");
+        Section("BÁO CÁO");
+        Item("report", "chart", "Báo cáo doanh thu");
+        Section("HỆ THỐNG");
+        Item("staff", "users", "Nhân viên");
+        Item("sessions", "monitor", "Máy đang kết nối");
+        Item("loginlog", "shield", "Nhật ký đăng nhập");
 
         _sidebar.Controls.Add(list);
         _sidebar.Controls.Add(logo);
     }
 
-    private Panel MenuItem(string key, string icon, string text)
-    {
-        var item = new Panel { Size = new Size(226, 48), Margin = new Padding(0, 2, 0, 2), Cursor = Cursors.Hand, BackColor = Sidebar, Tag = "no-theme" };
-        var ic = new Label
-        {
-            Text = icon, AutoSize = false, Size = new Size(30, 48), Location = new Point(14, 0), Tag = "no-theme",
-            TextAlign = ContentAlignment.MiddleCenter, ForeColor = SidebarText, BackColor = Color.Transparent,
-            Font = new Font("Segoe UI Symbol", 13F),
-        };
-        var lb = new Label
-        {
-            Text = text, AutoSize = false, Size = new Size(170, 48), Location = new Point(50, 0), Tag = "no-theme",
-            TextAlign = ContentAlignment.MiddleLeft, ForeColor = SidebarText, BackColor = Color.Transparent,
-            Font = new Font(UiTheme.FontFamily, 10.5F, FontStyle.Bold), AutoEllipsis = true,
-        };
-        item.Controls.Add(lb);
-        item.Controls.Add(ic);
-        foreach (Control c in new Control[] { item, ic, lb })
-        {
-            c.Click += (_, _) => Navigate(key);
-            c.MouseEnter += (_, _) => { if (_currentKey != key) item.BackColor = SidebarHover; };
-            c.MouseLeave += (_, _) =>
-            {
-                if (_currentKey != key && !item.ClientRectangle.Contains(item.PointToClient(Cursor.Position)))
-                    item.BackColor = Sidebar;
-            };
-        }
-        _menuItems.Add((item, key));
-        return item;
-    }
-
     private void HighlightMenu()
     {
-        foreach ((Panel item, string key) in _menuItems)
-        {
-            bool on = key == _currentKey;
-            item.BackColor = on ? UiTheme.Primary : Sidebar;
-            foreach (Control c in item.Controls) c.ForeColor = on ? Color.White : SidebarText;
-        }
+        foreach (NavItem n in _nav) n.Selected = n.Key == _currentKey;
     }
 
     // ---------------- Thanh tiêu đề ----------------
 
     private void BuildHeader()
     {
-        var burger = new Label
+        var burger = new Panel { Size = new Size(48, 64), Location = new Point(8, 0), Cursor = Cursors.Hand, BackColor = Color.Transparent, Tag = "no-theme" };
+        burger.Paint += (_, e) =>
         {
-            Text = "☰", AutoSize = false, Size = new Size(48, 64), Location = new Point(8, 0), Tag = "no-theme",
-            TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.White, Cursor = Cursors.Hand,
-            Font = new Font("Segoe UI Symbol", 16F),
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var pen = new Pen(Color.White, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            foreach (int y in new[] { 24, 32, 40 }) e.Graphics.DrawLine(pen, 14, y, 34, y);
         };
-        burger.Click += (_, _) => _sidebar.Width = _sidebar.Width > 0 ? 0 : 250;
+        burger.Click += (_, _) => _sidebar.Width = _sidebar.Width > 0 ? 0 : 256;
 
         _pageTitle.Location = new Point(60, 18);
+        _pageTitle.UseMnemonic = false;
         _pageTitle.ForeColor = Color.White;
         _pageTitle.Font = new Font(UiTheme.FontFamily, 14F, FontStyle.Bold);
 
@@ -271,6 +247,10 @@ public class MainForm : Form
                 "debts" => Embed(new FrmDebts()),
                 "staff" => Embed(new FrmStaff()),
                 "report" => Embed(new FrmReport()),
+                "orders" => new OrdersPage(),
+                "imports" => new ImportsPage(),
+                "sessions" => new SessionsPage(),
+                "loginlog" => new LoginLogPage(),
                 _ => new DashboardPage(),
             };
             page.Dock = DockStyle.Fill;
@@ -287,7 +267,11 @@ public class MainForm : Form
         _pageTitle.Text = key switch
         {
             "products" => "Sản phẩm",
-            "inventory" => "Nhập hàng / Kho",
+            "inventory" => "Nhập hàng / Tồn kho",
+            "orders" => "Đơn bán hàng",
+            "imports" => "Lịch sử nhập hàng",
+            "sessions" => "Máy đang kết nối",
+            "loginlog" => "Nhật ký đăng nhập",
             "debts" => "Khách hàng & Công nợ",
             "staff" => "Nhân viên",
             "report" => "Báo cáo doanh thu",
@@ -352,10 +336,10 @@ public sealed class DashboardPage : UserControl
         // 4 thẻ số liệu
         var kpis = new TableLayoutPanel { Dock = DockStyle.Top, Height = 150, ColumnCount = 4, Padding = new Padding(0, 0, 0, 18), Tag = "no-theme" };
         for (int i = 0; i < 4; i++) kpis.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-        kpis.Controls.Add(Kpi("Doanh thu", "Tuần này", _kRevenue, null, UiTheme.Primary, "₫"), 0, 0);
-        kpis.Controls.Add(Kpi("Tổng sản phẩm", "Đang bán", _kProducts, _kProductsNote, Color.FromArgb(37, 99, 235), "▦"), 1, 0);
-        kpis.Controls.Add(Kpi("Tổng đơn", "Tuần này", _kOrders, null, UiTheme.Danger, "▤"), 2, 0);
-        kpis.Controls.Add(Kpi("Khách hàng", "Tất cả", _kCustomers, null, Color.FromArgb(124, 58, 237), "☺"), 3, 0);
+        kpis.Controls.Add(Kpi("Doanh thu", "Tuần này", _kRevenue, null, UiTheme.Primary, "chart"), 0, 0);
+        kpis.Controls.Add(Kpi("Tổng sản phẩm", "Đang bán", _kProducts, _kProductsNote, Color.FromArgb(37, 99, 235), "box"), 1, 0);
+        kpis.Controls.Add(Kpi("Tổng đơn", "Tuần này", _kOrders, null, UiTheme.Danger, "receipt"), 2, 0);
+        kpis.Controls.Add(Kpi("Khách hàng", "Tất cả", _kCustomers, null, Color.FromArgb(124, 58, 237), "users"), 3, 0);
 
         // Biểu đồ + hoạt động
         var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Tag = "no-theme" };
@@ -416,11 +400,15 @@ public sealed class DashboardPage : UserControl
     private static Control Kpi(string title, string caption, Label value, Label? note, Color accent, string icon)
     {
         var card = Card(new Padding(0, 0, 16, 0));
-        var ic = new Label
+        var ic = new Panel { Size = new Size(42, 42), Location = new Point(18, 16), BackColor = UiTheme.Card, Tag = "no-theme" };
+        ic.Paint += (_, e) =>
         {
-            Text = icon, AutoSize = false, Size = new Size(40, 40), Location = new Point(18, 18), Tag = "no-theme",
-            TextAlign = ContentAlignment.MiddleCenter, ForeColor = accent, BackColor = Color.FromArgb(30, accent),
-            Font = new Font("Segoe UI Symbol", 14F, FontStyle.Bold),
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var path = NavItem.Round(new RectangleF(0, 0, 41, 41), 10))
+            using (var bg = new SolidBrush(Color.FromArgb(28, accent)))
+                e.Graphics.FillPath(bg, path);
+            using var pen = new Pen(accent, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+            Icons.Draw(e.Graphics, icon, new RectangleF(10, 10, 22, 22), pen);
         };
         var t = new Label
         {
@@ -634,5 +622,146 @@ public sealed class RevenueChart : Control
         double n = r / mag;
         double nice = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
         return (decimal)(nice * mag);
+    }
+}
+
+/// <summary>Một mục menu trái: tự vẽ nền bo góc, vạch chọn, biểu tượng nét mảnh và chữ.</summary>
+public sealed class NavItem : Control
+{
+    public string Key { get; }
+    private readonly string _icon;
+    private bool _hover, _selected;
+
+    public NavItem(string key, string icon, string text)
+    {
+        Key = key;
+        _icon = icon;
+        Text = text;
+        Size = new Size(232, 44);
+        Margin = new Padding(0, 2, 0, 2);
+        Cursor = Cursors.Hand;
+        Font = new Font(UiTheme.FontFamily, 10.5F, FontStyle.Bold);
+        Tag = "no-theme";
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint
+                 | ControlStyles.ResizeRedraw, true);
+        BackColor = MainForm.Sidebar;
+    }
+
+    public bool Selected
+    {
+        get => _selected;
+        set { _selected = value; Invalidate(); }
+    }
+
+    protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+
+    public static System.Drawing.Drawing2D.GraphicsPath Round(RectangleF r, float radius)
+    {
+        var p = new System.Drawing.Drawing2D.GraphicsPath();
+        float d = radius * 2;
+        p.AddArc(r.X, r.Y, d, d, 180, 90);
+        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure();
+        return p;
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.Clear(MainForm.Sidebar);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+
+        var box = new RectangleF(0, 1, Width - 12, Height - 2);
+        if (_selected || _hover)
+        {
+            using var path = Round(box, 9);
+            using var b = new SolidBrush(_selected ? UiTheme.Primary : MainForm.SidebarHover);
+            g.FillPath(b, path);
+        }
+        Color fg = _selected ? Color.White : (_hover ? Color.White : MainForm.SidebarText);
+        using (var pen = new Pen(fg, 1.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            Icons.Draw(g, _icon, new RectangleF(16, (Height - 20) / 2f, 20, 20), pen);
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(48, 0, Width - 60, Height), fg,
+            TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+    }
+}
+
+/// <summary>Bộ biểu tượng nét mảnh vẽ bằng GDI+ (không cần file ảnh, không phụ thuộc font emoji).</summary>
+public static class Icons
+{
+    public static void Draw(Graphics g, string name, RectangleF r, Pen pen)
+    {
+        float x = r.X, y = r.Y, w = r.Width, h = r.Height;
+        PointF P(float fx, float fy) => new(x + w * fx, y + h * fy);
+        void L(float x1, float y1, float x2, float y2) => g.DrawLine(pen, P(x1, y1), P(x2, y2));
+        void Rr(float x1, float y1, float x2, float y2, float rad)
+        {
+            using var path = NavItem.Round(new RectangleF(x + w * x1, y + h * y1, w * (x2 - x1), h * (y2 - y1)), rad);
+            g.DrawPath(pen, path);
+        }
+
+        switch (name)
+        {
+            case "home":
+                g.DrawLines(pen, new[] { P(0.08f, 0.48f), P(0.5f, 0.1f), P(0.92f, 0.48f) });
+                g.DrawLines(pen, new[] { P(0.2f, 0.38f), P(0.2f, 0.9f), P(0.8f, 0.9f), P(0.8f, 0.38f) });
+                g.DrawLines(pen, new[] { P(0.42f, 0.9f), P(0.42f, 0.64f), P(0.58f, 0.64f), P(0.58f, 0.9f) });
+                break;
+            case "receipt":
+                g.DrawLines(pen, new[] { P(0.2f, 0.08f), P(0.2f, 0.92f), P(0.35f, 0.82f), P(0.5f, 0.92f), P(0.65f, 0.82f), P(0.8f, 0.92f), P(0.8f, 0.08f), P(0.2f, 0.08f) });
+                L(0.34f, 0.3f, 0.66f, 0.3f); L(0.34f, 0.47f, 0.66f, 0.47f); L(0.34f, 0.64f, 0.54f, 0.64f);
+                break;
+            case "box":
+                g.DrawPolygon(pen, new[] { P(0.5f, 0.06f), P(0.92f, 0.27f), P(0.92f, 0.73f), P(0.5f, 0.94f), P(0.08f, 0.73f), P(0.08f, 0.27f) });
+                g.DrawLines(pen, new[] { P(0.08f, 0.27f), P(0.5f, 0.48f), P(0.92f, 0.27f) });
+                L(0.5f, 0.48f, 0.5f, 0.94f);
+                break;
+            case "import":
+                L(0.5f, 0.06f, 0.5f, 0.6f);
+                g.DrawLines(pen, new[] { P(0.3f, 0.42f), P(0.5f, 0.62f), P(0.7f, 0.42f) });
+                g.DrawLines(pen, new[] { P(0.08f, 0.6f), P(0.08f, 0.9f), P(0.92f, 0.9f), P(0.92f, 0.6f) });
+                break;
+            case "clipboard":
+                Rr(0.16f, 0.14f, 0.84f, 0.94f, 3);
+                Rr(0.36f, 0.04f, 0.64f, 0.22f, 2);
+                L(0.32f, 0.44f, 0.68f, 0.44f); L(0.32f, 0.6f, 0.68f, 0.6f); L(0.32f, 0.76f, 0.54f, 0.76f);
+                break;
+            case "wallet":
+                Rr(0.06f, 0.22f, 0.94f, 0.88f, 3);
+                g.DrawLines(pen, new[] { P(0.16f, 0.22f), P(0.66f, 0.08f), P(0.74f, 0.22f) });
+                Rr(0.62f, 0.44f, 0.94f, 0.66f, 2);
+                break;
+            case "chart":
+                L(0.08f, 0.92f, 0.92f, 0.92f);
+                L(0.24f, 0.92f, 0.24f, 0.56f); L(0.44f, 0.92f, 0.44f, 0.3f); L(0.64f, 0.92f, 0.64f, 0.46f); L(0.84f, 0.92f, 0.84f, 0.14f);
+                break;
+            case "users":
+                g.DrawEllipse(pen, x + w * 0.24f, y + h * 0.08f, w * 0.32f, h * 0.32f);
+                g.DrawArc(pen, x + w * 0.06f, y + h * 0.5f, w * 0.68f, h * 0.7f, 180, 180);
+                g.DrawArc(pen, x + w * 0.58f, y + h * 0.14f, w * 0.26f, h * 0.26f, 250, 220);
+                g.DrawArc(pen, x + w * 0.66f, y + h * 0.52f, w * 0.34f, h * 0.6f, 270, 90);
+                break;
+            case "monitor":
+                Rr(0.06f, 0.1f, 0.94f, 0.68f, 3);
+                L(0.5f, 0.68f, 0.5f, 0.86f); L(0.3f, 0.9f, 0.7f, 0.9f);
+                g.DrawLines(pen, new[] { P(0.3f, 0.45f), P(0.42f, 0.33f), P(0.54f, 0.43f), P(0.7f, 0.27f) });
+                break;
+            case "shield":
+                g.DrawLines(pen, new[] { P(0.5f, 0.05f), P(0.88f, 0.2f), P(0.88f, 0.48f) });
+                g.DrawBezier(pen, P(0.88f, 0.48f), P(0.88f, 0.74f), P(0.68f, 0.88f), P(0.5f, 0.96f));
+                g.DrawBezier(pen, P(0.5f, 0.96f), P(0.32f, 0.88f), P(0.12f, 0.74f), P(0.12f, 0.48f));
+                g.DrawLines(pen, new[] { P(0.12f, 0.48f), P(0.12f, 0.2f), P(0.5f, 0.05f) });
+                g.DrawLines(pen, new[] { P(0.34f, 0.5f), P(0.46f, 0.62f), P(0.68f, 0.4f) });
+                break;
+            case "shop":
+                g.DrawLines(pen, new[] { P(0.08f, 0.36f), P(0.18f, 0.1f), P(0.82f, 0.1f), P(0.92f, 0.36f), P(0.08f, 0.36f) });
+                g.DrawLines(pen, new[] { P(0.16f, 0.36f), P(0.16f, 0.9f), P(0.84f, 0.9f), P(0.84f, 0.36f) });
+                g.DrawLines(pen, new[] { P(0.4f, 0.9f), P(0.4f, 0.62f), P(0.6f, 0.62f), P(0.6f, 0.9f) });
+                break;
+        }
     }
 }

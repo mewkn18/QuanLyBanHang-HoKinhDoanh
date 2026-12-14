@@ -11,6 +11,18 @@ public static class Protocol
 
 public static class MessageTypes
 {
+    // Chức năng thêm cho Chủ hộ (chỉ đọc dữ liệu) - xem Server/Handlers/OwnerHandlers.cs
+    public const string GetOrders = "GET_ORDERS";
+    public const string OrderList = "ORDER_LIST";
+    public const string GetOrderDetail = "GET_ORDER_DETAIL";
+    public const string OrderDetail = "ORDER_DETAIL";
+    public const string GetImports = "GET_IMPORTS";
+    public const string ImportList = "IMPORT_LIST";
+    public const string GetSessions = "GET_SESSIONS";
+    public const string SessionList = "SESSION_LIST";
+    public const string GetLoginLog = "GET_LOGIN_LOG";
+    public const string LoginLog = "LOGIN_LOG";
+
     // F1
     public const string Login = "LOGIN";
     public const string LoginOk = "LOGIN_OK";

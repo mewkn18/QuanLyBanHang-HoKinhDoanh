@@ -17,6 +17,8 @@ public sealed class ClientSession
     }
 
     public string Id { get; }
+    /// <summary>Thời điểm client kết nối tới server.</summary>
+    public DateTime ConnectedAt { get; } = DateTime.Now;
     public string Endpoint { get; }
     public TcpClient Tcp { get; }
     public NetworkStream Stream { get; }
