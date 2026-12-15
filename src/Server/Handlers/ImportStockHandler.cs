@@ -62,16 +62,29 @@ public sealed class ImportStockHandler : IMessageHandler
             if (req.ImportPrice.HasValue)
                 cmd.With("@importPrice", SqlDbType.Decimal, req.ImportPrice.Value);
 
-            await using var reader = await cmd.ExecuteReaderAsync();
-            if (!await reader.ReadAsync())
+            await using (var reader = await cmd.ExecuteReaderAsync())
             {
-                await reader.CloseAsync();
-                throw new AppException(ErrorCodes.BadRequest, $"Không tìm thấy sản phẩm mã {req.ProductId}.");
-            }
+                if (!await reader.ReadAsync())
+                    throw new AppException(ErrorCodes.BadRequest, $"Không tìm thấy sản phẩm mã {req.ProductId}.");
 
-            name = reader.GetString(0);
-            newStock = reader.GetInt32(1);
-            finalImportPrice = reader.GetDecimal(2);
+                name = reader.GetString(0);
+                newStock = reader.GetInt32(1);
+                finalImportPrice = reader.GetDecimal(2);
+            }   // phải đóng reader trước khi chạy lệnh khác / commit trên cùng kết nối
+
+            // Ghi phiếu nhập để trang "Lịch sử nhập hàng" có dữ liệu.
+            string? note = string.IsNullOrWhiteSpace(req.Note) ? null : req.Note.Trim();
+            if (note is { Length: > 200 }) note = note[..200];
+            await using (var log = new SqlCommand(
+                "INSERT dbo.NhapKho(MaSP, MaNV, SoLuong, GiaNhap, GhiChu) VALUES (@id, @nv, @qty, @gia, @note)", conn, tx)
+                .With("@id", SqlDbType.Int, req.ProductId)
+                .With("@nv", SqlDbType.Int, session.UserId)
+                .With("@qty", SqlDbType.Int, req.Quantity)
+                .With("@gia", SqlDbType.Decimal, finalImportPrice)
+                .With("@note", SqlDbType.NVarChar, (object?)note ?? DBNull.Value, 200))
+            {
+                await log.ExecuteNonQueryAsync();
+            }
 
             await tx.CommitAsync();
         }
