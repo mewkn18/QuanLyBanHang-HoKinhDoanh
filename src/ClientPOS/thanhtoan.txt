@@ -1,9 +1,9 @@
 # Tai khoan nhan tien chuyen khoan (ma VietQR tren may POS). Sua cho dung tai khoan that cua chu ho.
 # bin: ma ngan hang theo NAPAS - Vietcombank 970436, MB 970422, Techcombank 970407, BIDV 970418, VietinBank 970415, ACB 970416, TPBank 970423
-bin = 970436
-ten_ngan_hang = Vietcombank
-so_tai_khoan = 0123456789
-chu_tai_khoan = HO KINH DOANH DEMO
+bin = 970407
+ten_ngan_hang = Techcombank
+so_tai_khoan = 261218042006
+chu_tai_khoan = NGUYEN QUANG THANG
 
 # Thong tin in tren hoa don / phieu ket ca
 ten_cua_hang = TẠP HÓA NHÓM 13
